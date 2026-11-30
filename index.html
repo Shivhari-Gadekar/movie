@@ -76,6 +76,10 @@ html,body{margin:0;height:100%;height:100dvh;overscroll-behavior:none;touch-acti
  #start{justify-content:center;padding:4vh 6vw}#start h1{font-size:26px}#start p{font-size:12px}
  #chapters{top:0;left:auto;right:0;bottom:0;width:min(320px,60vw);max-height:none;border-radius:0;transform:translateX(102%)}
 }
+
+.langs{margin-top:4px}.btn.lg{padding:9px 22px;font-size:12px;background:rgba(255,255,255,.08);color:#ffe9a8;border:1px solid rgba(255,227,161,.35);box-shadow:none}.btn.lg.on{background:linear-gradient(180deg,#ffe9a8,#e8b24a);color:#1a1020}
+html.hi *{letter-spacing:0!important;font-style:normal!important;text-transform:none!important;font-family:"Noto Sans Devanagari","Nirmala UI","Mangal","Kohinoor Devanagari","Devanagari Sangam MN","Lohit Devanagari",system-ui,sans-serif!important}
+html.hi #cap{line-height:1.6}html.hi .lab{font-weight:600}
 </style></head>
 <body>
 <div id="labels"></div>
@@ -91,17 +95,19 @@ html,body{margin:0;height:100%;height:100dvh;overscroll-behavior:none;touch-acti
   <div id="track"><div id="fill"></div></div>
   <div id="chap"></div>
   <button id="speed" title="Playback speed">0.8×</button>
+  <button id="lang" title="Language / भाषा">हि</button>
   <button id="mute" title="Sound (M)">🔊</button>
   <button id="chapbtn" title="Chapters (C)">☰</button>
   <button id="full" title="Fullscreen (F)">⛶</button>
 </div>
 <div id="start">
-  <h1>Secret of the Universe<br><span style="font-size:.5em;letter-spacing:.14em">&amp; Satswarup Bhakti</span></h1>
-  <p>A short interactive 3D film that walks through the teachings of the document — the two pads, Maya’s fourteen bhavans, the sorrows of the womb, Yama and the 84 lakh yonis, karma, the human body, the fruits of worship, the three gurus, the inner journey to Amarlok, and how the universe was formed. Every shape, texture and sound is generated in code.</p>
+  <h1 id="ttl">Secret of the Universe<br><span style="font-size:.5em;letter-spacing:.14em">&amp; Satswarup Bhakti</span></h1>
+  <p id="intro">A short interactive 3D film that walks through the teachings of the document — the two pads, Maya’s fourteen bhavans, the sorrows of the womb, Yama and the 84 lakh yonis, karma, the human body, the fruits of worship, the three gurus, the inner journey to Amarlok, and how the universe was formed. Every shape, texture and sound is generated in code.</p>
+  <div class="btns langs"><button class="btn lg on" data-l="en">English</button><button class="btn lg" data-l="hi">हिन्दी</button></div>
   <div class="btns"><button class="btn" id="go">Begin</button><button class="btn q" id="quiet">Begin without sound</button></div>
-  <small>Drag to orbit · scroll or pinch to zoom · space to pause · ← → to skip · ☰ for chapters. Illustrates the beliefs as presented in the source document; it does not endorse them.</small>
+  <small id="note">Drag to orbit · scroll or pinch to zoom · space to pause · ← → to skip · ☰ for chapters. Illustrates the beliefs as presented in the source document; it does not endorse them.</small>
 </div>
-<div id="end"><h2>— The End —</h2><button class="btn" id="replay">Replay</button></div>
+<div id="end"><h2 id="endt">— The End —</h2><button class="btn" id="replay">Replay</button></div>
 <div id="err"><div><b>three.js could not be found.</b></div>
   <div>This film needs the three.js library inside the file. Place <code>three.min.js</code> (r128–r159, the global build) next to this HTML file,<br>or run <code>python3 build.py three.min.js</code> to bake it into a single offline HTML file.</div><pre></pre></div>
 <script id="lib"></script>
@@ -110,6 +116,534 @@ html,body{margin:0;height:100%;height:100dvh;overscroll-behavior:none;touch-acti
  var errEl=document.getElementById('err');
  function fail(e){console.error(e);errEl.style.display='flex';var p=errEl.querySelector('pre');if(p&&e)p.textContent=String(e&&e.stack||e);}
  function start(){
+/* ===== language: English / Hindi ===== */
+let LANG='en';try{LANG=localStorage.getItem('sotu_lang')==='hi'?'hi':'en';}catch(e){}
+const HI={};
+const trS=s=>{if(LANG!=='hi'||!s)return s;if(HI[s])return HI[s];const n=String(s).match(/[0-9][0-9,]*/g);if(n){const k=String(s).replace(/[0-9][0-9,]*/g,'#');if(HI[k]){let i=0;return HI[k].replace(/#/g,()=>n[i++]||'');}}return s;};
+
+/* Hindi translations (keyed by the English strings) */
+Object.assign(HI,{
+"The Question": "प्रश्न",
+"Two Pads": "दो पद",
+"Maya Pad: 14 Bhavans": "माया पद: 14 भवन",
+"Sorrow of the Womb": "गर्भ का दुःख",
+"Sorrows of Life I · The Mind": "जीवन के दुःख I · मन",
+"Sorrows of Life II · The Body": "जीवन के दुःख II · शरीर",
+"Sorrows of Life III · The Unforeseen": "जीवन के दुःख III · अनचाहे कष्ट",
+"Sorrows of Yama I · The Messengers": "यम के दुःख I · यमदूत",
+"Sorrows of Yama II · The Road to Yamlok": "यम के दुःख II · यमलोक का मार्ग",
+"Sorrows of Yama III · The Court of Dharmaraj": "यम के दुःख III · धर्मराज की सभा",
+"84 Lakh Yonis I · The Four Mines of Birth": "84 लाख योनि I · जन्म की चार खानें",
+"84 Lakh Yonis II · The Burden": "84 लाख योनि II · बोझ",
+"Sorrow of Agati I · Cut Short": "अगति का दुःख I · अधूरी आयु",
+"Sorrow of Agati II · The Hungry Ghost": "अगति का दुःख II · भूखा प्रेत",
+"The Four Karmas": "चार कर्म",
+"The Human Body": "मनुष्य देह",
+"Fruits of Worship I · Sagun Bhakti": "भक्ति के फल I · सगुण भक्ति",
+"Fruits of Worship II · Rituals and Their Fruits": "भक्ति के फल II · कर्मकांड और उनके फल",
+"Fruits of Worship III · Nirgun and Satswarup": "भक्ति के फल III · निर्गुण और सतस्वरूप",
+"Beyond the 52 Letters": "52 अक्षरों से परे",
+"The Musk Deer": "कस्तूरी मृग",
+"Three Kinds of Guru": "तीन प्रकार के गुरु",
+"The Inner Journey": "भीतर की यात्रा",
+"Four Rams": "चार राम",
+"Mrutyu Lok & Amarlok": "मृत्युलोक और अमरलोक",
+"Amarlok: Splendours": "अमरलोक: वैभव",
+"Amarlok: No Sorrow": "अमरलोक: दुःख रहित",
+"The Saints of Satswarup": "सतस्वरूपी संत",
+"What Must Be Given Up": "जो छोड़ना है",
+"The Decision": "निर्णय",
+"The Jiva & Surrender": "जीव और शरणागति",
+"Formation of the Universe": "सृष्टि की रचना",
+"Web of Maya I · The Plan": "माया का जाल I · योजना",
+"Web of Maya II · Brahma and Vishnu": "माया का जाल II · ब्रह्मा और विष्णु",
+"Web of Maya III · Sorrow Within Pleasure": "माया का जाल III · सुख में छिपा दुःख",
+"Web of Maya IV · Karma of the Three Gunas": "माया का जाल IV · तीन गुणों के कर्म",
+"Satswarup": "सतस्वरूप",
+"We worship to be happy forever in this human body…": "हम इस मनुष्य देह में सदा सुखी रहने के लिए भक्ति करते हैं…",
+"But when the body is gone, where will the soul go?": "पर जब देह छूट जाएगी, तब आत्मा कहाँ जाएगी?",
+"Will the cycle of birth and death ever end?": "क्या जन्म-मरण का यह चक्र कभी समाप्त होगा?",
+"Since the universe began, there are two pads.": "सृष्टि के आरंभ से ही दो पद हैं।",
+"Satswarup pad: vast, self-existing, with infinite effortless joy — like Kashmir’s natural cool in summer.": "सतस्वरूप पद: विशाल, स्वयंभू, अनंत और बिना परिश्रम के सुख वाला, जैसे गर्मी में कश्मीर की स्वाभाविक ठंडक।",
+"Within it lies the tiny Honkaal pad.": "उसके भीतर छोटा-सा हौंकाल पद है।",
+"Inside Honkaal: Jivbramh pad — no joy, no sorrow — and Maya pad, of little pleasure and endless sorrow.": "हौंकाल के भीतर: जीवब्रह्म पद, जहाँ न सुख है न दुःख; और माया पद, जहाँ थोड़ा सुख और अपार दुःख है।",
+"Maya pad holds three loks — Mrutyu, Swarg and Patal — and fourteen bhavans.": "माया पद में तीन लोक हैं, मृत्युलोक, स्वर्ग और पाताल, और चौदह भवन।",
+"Seven of Swarg: bhur to sat. Seven of Patal: tal to mahatal.": "स्वर्ग के सात: भू से सत्य तक। पाताल के सात: तल से महातल तक।",
+"Here: little pleasures earned by hard work, and infinite sorrows of kaal.": "यहाँ: परिश्रम से मिलने वाले थोड़े सुख, और काल के अनंत दुःख।",
+"The jiva enters a human body only through its mother’s womb.": "जीव मनुष्य देह में केवल माता के गर्भ से ही आता है।",
+"Nine months it lies in a cramped posture, unable to stretch a limb.": "नौ महीने वह तंग मुद्रा में पड़ा रहता है, एक अंग भी फैला नहीं सकता।",
+"Fluid fills its mouth and nose; it can neither cry nor breathe freely.": "गर्भ का जल उसके मुँह और नाक में भरता है; वह न रो पाता है, न ठीक से साँस ले पाता है।",
+"When the mother walks briskly, every jolt crushes the child.": "जब माता तेज चलती है, तो हर झटके से शिशु को भारी कष्ट होता है।",
+"When she carries a heavy load, the womb is squeezed tight.": "जब वह भारी बोझ उठाती है, तो गर्भ कसकर दब जाता है।",
+"When she overeats, the stomach swells and presses on the womb.": "जब वह अधिक खा लेती है, तो पेट फूलकर गर्भ को दबाता है।",
+"When her food is hot, it burns the child like fire.": "जब उसका भोजन गरम होता है, तो वह शिशु को आग की तरह जलाता है।",
+"In agony it prays: “Free me from this grief; give me any other suffering.”": "वेदना में वह प्रार्थना करता है: “इस दुःख से मुझे छुड़ाओ; चाहे कोई और दुःख दे दो।”",
+"It promises: “I will chant only Ram day and night, and worship no other deity.”": "वह वचन देता है: “मैं दिन-रात केवल राम का जाप करूँगा, और किसी और देवता को नहीं पूजूँगा।”",
+"Sorrow of the mind. One man lives in a hut; another, in a bungalow.": "मन का दुःख। एक व्यक्ति झोपड़ी में रहता है, दूसरा बंगले में।",
+"The hut-dweller gazes at the bungalow, and thinks day and night: “When will I have one like it?”": "झोपड़ी वाला बंगले को देखता है और दिन-रात सोचता है: “मेरा भी ऐसा बंगला कब होगा?”",
+"He cannot sleep, cannot eat; he burns in the fire of envy.": "उसे न नींद आती है, न भूख लगती है; वह ईर्ष्या की आग में जलता है।",
+"Sorrow of the body: the eyes dim and can no longer see.": "शरीर का दुःख: आँखें धुंधली हो जाती हैं और दिखना बंद हो जाता है।",
+"The ears grow deaf; the voices of loved ones fade to silence.": "कान बहरे हो जाते हैं; अपनों की आवाज़ें खामोशी में खो जाती हैं।",
+"The feet fail; the one who cannot walk must be carried.": "पैर जवाब दे देते हैं; जो चल नहीं सकता, उसे उठाकर ले जाना पड़ता है।",
+"And endless diseases, one after another, until the body is spent.": "और अनगिनत बीमारियाँ, एक के बाद एक, जब तक शरीर थक न जाए।",
+"Sorrows that were never in one’s prarabdha: a car passes, a stone jumps from under its wheel, and strikes the walker on the head.": "ऐसे दुःख जो प्रारब्ध में थे ही नहीं: कार निकलती है, पहिये के नीचे से पत्थर उछलता है और राहगीर के सिर पर लगता है।",
+"Children play ball; it bounces and hurts a man sitting quietly far away.": "बच्चे गेंद खेलते हैं; वह उछलकर दूर चुपचाप बैठे आदमी को चोट पहुँचाती है।",
+"Police stand at the door asking questions about a fight outside, when one has nothing to do with it.": "पुलिस दरवाज़े पर खड़ी होकर बाहर हुई लड़ाई के बारे में पूछताछ करती है, जबकि उस आदमी का उससे कोई लेना-देना नहीं।",
+"Yama’s messengers come for the one who worships sinful deities, offers sacrifices, eats flesh and drinks liquor.": "यम के दूत उसे लेने आते हैं जो पापी देवताओं को पूजता है, बलि चढ़ाता है, मांस खाता है और शराब पीता है।",
+"The Yamdoots arrive and take the jiva away from the human body.": "यमदूत आते हैं और जीव को मनुष्य देह से निकालकर ले जाते हैं।",
+"For one of very great sin, the chief Yama himself comes.": "जिसके पाप बहुत भारी हों, उसके लिए स्वयं प्रधान यम आते हैं।",
+"They enter by the nine doors: two eyes, two ears, two nostrils, the mouth and the two lower doors.": "वे नौ द्वारों से प्रवेश करते हैं: दो आँखें, दो कान, दो नासिका, मुँह और दो निचले द्वार।",
+"There they make a yachnik body, from which the jiva cannot escape, and which feels every blow many times over.": "वहाँ वे याचनिक देह बनाते हैं, जिससे जीव निकल नहीं पाता, और हर चोट उसे कई गुना अधिक लगती है।",
+"They strike it with dreadful weapons, terrify it with a horrible din of gnashing teeth, and some tear at its neck.": "वे उसे भयंकर शस्त्रों से मारते हैं, दाँत किटकिटाने की भयानक आवाज़ से डराते हैं, और कुछ उसकी गर्दन नोचते हैं।",
+"The Yamdoots put a rope around the jiva’s neck, tie it to the tail of a male buffalo, and drag it towards Yamadwara.": "यमदूत जीव के गले में रस्सी डालते हैं, उसे भैंसे की पूँछ से बाँधते हैं और यमद्वार की ओर घसीटते हैं।",
+"All the way to Yamlok the jiva suffers terribly at their hands.": "यमलोक तक सारे मार्ग में जीव उनके हाथों भयंकर कष्ट पाता है।",
+"A mysterious river lies on the path: its water scalding hot and blood-red, set with sharp spikes and alive with poisonous creatures that bite.": "मार्ग में एक रहस्यमय नदी है: उसका जल खौलता हुआ और रक्त जैसा लाल है, उसमें तीखे काँटे हैं और डसने वाले विषैले जीव हैं।",
+"Next, a jungle of trees tangled one into another, and through it the jiva is dragged in enormous pain.": "आगे एक वन है जिसके वृक्ष एक-दूसरे में उलझे हैं, और उसमें से जीव को भारी पीड़ा के साथ घसीटा जाता है।",
+"At last, after unbearable sorrow, the jiva is brought before the chief Yama, Dharmaraj.": "अंत में, असहनीय दुःख के बाद, जीव को प्रधान यम धर्मराज के सामने लाया जाता है।",
+"Before the chief Yama: cruel by nature, fearful to look at.": "प्रधान यम के सामने: स्वभाव से क्रूर, देखने में भयानक।",
+"Fourteen assistant Yamas serve under him, each with a crore of Yamdoots: fourteen crore in all, armed with 84 lakh kinds of weapons.": "उसके अधीन चौदह सहायक यम हैं, प्रत्येक के पास एक करोड़ यमदूत: कुल चौदह करोड़, जो 84 लाख प्रकार के शस्त्रों से लैस हैं।",
+"Chitra and Gupt, his two assistants, keep the account of every karma, good and bad, every second.": "उसके दो सहायक, चित्र और गुप्त, हर पल हर अच्छे-बुरे कर्म का लेखा रखते हैं।",
+"Yama makes the jiva remember the promise it made in the womb: to chant Ram and to serve the saints.": "यम जीव को गर्भ में किया वचन याद दिलाता है: राम का जाप करना और संतों की सेवा करना।",
+"Chitra and Gupt report that the jiva broke the contract: it never chanted Ram, never served a saint, and did sinful deeds.": "चित्र और गुप्त बताते हैं कि जीव ने वचन तोड़ा: न कभी राम का जाप किया, न संत की सेवा की, और पाप कर्म किए।",
+"Yama orders the Yamdoots to strike the hands and feet until they turn green, the face until it turns black, and the body with a weapon of sharp nails.": "यम यमदूतों को आदेश देता है कि हाथ-पैर तब तक पीटें जब तक हरे न पड़ जाएँ, मुँह काला न हो जाए, और शरीर पर नुकीले नखों वाले शस्त्र से प्रहार करें।",
+"So the jiva is punished with 84 lakh kinds of weapons, and the pain is unbearable.": "इस प्रकार जीव को 84 लाख प्रकार के शस्त्रों से दंड मिलता है, और पीड़ा असहनीय होती है।",
+"After the human body, the jiva must be born again in 84 lakh yonis, from four mines of birth.": "मनुष्य देह के बाद जीव को चार खानों से 84 लाख योनियों में फिर जन्म लेना पड़ता है।",
+"First, the mammals: goat, cow and the rest, born from the womb.": "पहली, जरायुज: बकरी, गाय आदि, जो गर्भ से जन्म लेते हैं।",
+"Second, the oviparous: reptiles and birds, born from eggs.": "दूसरी, अंडज: सरीसृप और पक्षी, जो अंडे से जन्म लेते हैं।",
+"Third, germination: plants that are born from seeds.": "तीसरी, उद्भिज: वे पौधे जो बीज से उगते हैं।",
+"Fourth, the microorganisms — bacteria and viruses — whose birth our eyes cannot even see.": "चौथी, सूक्ष्म जीव: जीवाणु और विषाणु, जिनका जन्म हमारी आँखें देख भी नहीं पातीं।",
+"Except for the human body, the other 83,99,999 yonis are full of sorrow.": "मनुष्य देह को छोड़कर बाकी 83,99,999 योनियाँ दुःख से भरी हैं।",
+"In the bull’s yoni he must pull the loaded cart, bearing more than his strength.": "बैल की योनि में उसे लदी हुई गाड़ी खींचनी पड़ती है, अपनी शक्ति से अधिक बोझ ढोकर।",
+"No one asks whether he is hungry, thirsty or ill; the stick falls on him, and he must go on.": "कोई नहीं पूछता कि वह भूखा है, प्यासा है या बीमार; उस पर डंडा पड़ता है, और उसे चलते रहना पड़ता है।",
+"Hunger, thirst, illness — he cannot speak of them, only pull.": "भूख, प्यास, बीमारी: वह इनके बारे में कुछ कह नहीं सकता, केवल खींचता है।",
+"Or he becomes the horse of the roving rope-walkers, carrying the whole family’s load beyond his strength.": "या वह घुमंतू रस्सी पर चलने वाले (डोंबारी) परिवार का घोड़ा बनता है, पूरे परिवार का बोझ अपनी शक्ति से अधिक उठाता है।",
+"Wherever they wish to go, he goes, without any complaint of hunger, thirst or sickness.": "वे जहाँ चाहें वह जाता है, भूख, प्यास या बीमारी की कोई शिकायत किए बिना।",
+"This is only a glimpse: the jiva suffers more than any animal shown on a nature channel.": "यह तो केवल एक झलक है: जीव को उससे कहीं अधिक कष्ट होता है जितना किसी वन्यजीव चैनल पर दिखाए गए पशु को।",
+"The Parmatma has given every human 77 crore 76 lakh breaths.": "परमात्मा ने प्रत्येक मनुष्य को 77 करोड़ 76 लाख साँसें दी हैं।",
+"One who dies before completing them — by snakebite, accident or any untimely end — falls into agati yoni.": "जो इन्हें पूरी किए बिना मर जाता है, साँप के काटने से, दुर्घटना से या किसी भी असमय अंत से, वह अगति योनि में गिरता है।",
+"So does he who plots to kill a satswarupi saint, treating him as an enemy.": "वह भी जो सतस्वरूपी संत को शत्रु मानकर उसे मारने की योजना बनाता है।",
+"So does he who defames the Parmatma and speaks ill of Him.": "वह भी जो परमात्मा की निंदा करता है और उसके बारे में बुरा बोलता है।",
+"And he who glorifies the deities by sacrificing an animal.": "और जो पशु की बलि देकर देवताओं का गुणगान करता है।",
+"Such jivas become ghosts, and suffer greatly.": "ऐसे जीव प्रेत बनते हैं और बहुत कष्ट पाते हैं।",
+"The agati body: a mouth as small as a pinpoint, and a vast belly. Always hungry for the pleasures of the five elements.": "अगति देह: सुई की नोक जितना मुँह और विशाल पेट। पाँच तत्वों के सुखों के लिए सदा भूखा।",
+"When thirsty, he goes to a well; but the deities who guard it beat him back.": "प्यास लगने पर वह कुएँ पर जाता है; पर वहाँ पहरा देने वाले देवता उसे मारकर भगा देते हैं।",
+"The pond is guarded too, and he is driven away.": "तालाब पर भी पहरा है, और उसे भगा दिया जाता है।",
+"So are the river and the lake. He cannot drink there again.": "नदी और झील का भी यही हाल है। वह वहाँ फिर कभी पानी नहीं पी पाता।",
+"He drinks only the waste water flowing from toilets and baths.": "वह केवल शौचालयों और स्नानघरों का बहता गंदा पानी पीता है।",
+"And there is no limit to this suffering: for infinite time.": "और इस दुःख की कोई सीमा नहीं: अनंत काल तक।",
+"Only if someone in his family takes refuge in a Satguru and becomes a satswarupi saint is the jiva freed from agati.": "अगति से जीव तभी छूटता है जब उसके परिवार में कोई सतगुरु की शरण लेकर सतस्वरूपी संत बन जाए।",
+"Why must the jiva suffer? Because of karma done for pleasure in the human body.": "जीव को दुःख क्यों भोगना पड़ता है? क्योंकि उसने मनुष्य देह में सुख के लिए कर्म किए।",
+"Kriyaman — what we do now. Sanchit — the account gathered through all lives. Prarabdha — the share ripening into this body.": "क्रियमाण: जो हम अभी करते हैं। संचित: सब जन्मों में जमा हुआ खाता। प्रारब्ध: जो हिस्सा इस देह में फल देने आया है।",
+"Every act of Raj, Sat or Tam guna is karma: creating, nurturing, quarrelling.": "रजो, सतो या तमो गुण का हर कर्म, सृजन, पालन, झगड़ा, कर्म ही है।",
+"After great suffering in the 84 lakh yonis, the human body is gained — once in four yugas.": "84 लाख योनियों के भारी कष्ट के बाद चार युगों में एक बार मनुष्य देह मिलती है।",
+"Only here can karma be erased and Amarlok reached — even the gods long for it.": "यहीं कर्म मिटाए जा सकते हैं और अमरलोक पहुँचा जा सकता है, देवता भी इसकी इच्छा करते हैं।",
+"Yet it is fleeting: a bubble on water, stars that vanish at daybreak.": "फिर भी यह क्षणभंगुर है: पानी का बुलबुला, भोर में लुप्त होते तारे।",
+"Worship of Brahma — sankhya yoga and the Gayatri — wins the pleasures of Satloka.": "ब्रह्मा की उपासना, सांख्य योग और गायत्री, सत्यलोक के सुख देती है।",
+"Vishnu’s navvidya bhakti wins Vaikuntha, in one of four forms of mukti.": "विष्णु की नवविद्या भक्ति वैकुंठ दिलाती है, चार प्रकार की मुक्ति में से एक रूप में।",
+"Hatha yoga and the chanting of Shiva win the pleasures of Kailas.": "हठयोग और शिव का जाप कैलाश के सुख दिलाते हैं।",
+"Worship of Shakti — labed, abhaydaan, kanyadan — wins Shaktilok.": "शक्ति की उपासना, लबेद, अभयदान, कन्यादान, शक्तिलोक दिलाती है।",
+"One hundred and one yagyas make the jiva Indra, king of 33 crore devtas.": "एक सौ एक यज्ञ जीव को इंद्र बनाते हैं, तैंतीस करोड़ देवताओं का राजा।",
+"Yet the sins done knowingly or unknowingly bring the grief of the womb in the 84 lakh yonis.": "फिर भी जाने-अनजाने किए पाप 84 लाख योनियों में गर्भ का दुःख लाते हैं।",
+"Sat, tap and jap: heaven first; then hell for the bad karma; then the grief of the womb. Some, with no bad karma, go straight to the yonis for 43,20,000 years.": "सत, तप, जप: पहले स्वर्ग; फिर बुरे कर्मों का नरक; फिर गर्भ का दुःख। जिनके बुरे कर्म नहीं, वे सीधे 43,20,000 वर्ष योनियों में जाते हैं।",
+"Pilgrimage brings a beautiful human body in the next birth, and beautiful bodies in the yonis until a human birth.": "तीर्थ से अगले जन्म में सुंदर मनुष्य देह मिलती है, और मनुष्य जन्म तक योनियों में भी सुंदर देह।",
+"Fasting brings a healthy body in the next birth, and healthy bodies in the yonis.": "व्रत से अगले जन्म में स्वस्थ देह मिलती है, और योनियों में भी स्वस्थ देह।",
+"Tap brings a kingly birth, and a king’s life even in the yonis, until a human birth.": "तप से राजा का जन्म मिलता है, और मनुष्य जन्म तक योनियों में भी राजा-सा जीवन।",
+"Yagya brings a rich birth, and wealth even in the yonis, until a human birth.": "यज्ञ से धनवान का जन्म मिलता है, और मनुष्य जन्म तक योनियों में भी धन।",
+"But those who offer flesh as prasad fall to hell, or to agati, and become ghosts.": "पर जो मांस का प्रसाद चढ़ाते हैं, वे नरक में या अगति में जाकर प्रेत बनते हैं।",
+"Jivbramh bhakti: seeing Brahm in everyone leads the jiva to the Jivbramh pad.": "जीवब्रह्म भक्ति: सबमें ब्रह्म को देखना जीव को जीवब्रह्म पद तक पहुँचाता है।",
+"There it feels neither pleasure nor sorrow, and is free of birth and death while it stays.": "वहाँ न सुख है न दुःख, और जब तक वह वहाँ रहता है, जन्म-मरण से मुक्त रहता है।",
+"When it grows bored it returns to the womb, wanting pleasure, and falls into the cycle again.": "जब वह ऊब जाता है, तो सुख की चाह में फिर गर्भ में लौटता है और चक्र में गिरता है।",
+"Honkaal parbramh bhakti: soham jaap and ajappa, up the banknaal to the tenth door, the daswadwar.": "हौंकाल परब्रह्म भक्ति: सोहं जाप और अजपा, बंकनाल के रास्ते दसवें द्वार, दशमद्वार तक।",
+"It reaches the Honkaal pad, again without joy or sorrow, and when bored falls back into the womb.": "वह हौंकाल पद पहुँचता है, वहाँ भी सुख-दुःख नहीं, और ऊबने पर फिर गर्भ में गिरता है।",
+"Satswarup bhakti: with the Satguru’s bhed, chant “Ram” with every breath, through 6 points east and 6 west.": "सतस्वरूप भक्ति: सतगुरु के भेद से हर श्वास के साथ “राम” का जाप, 6 पूर्व और 6 पश्चिम के स्थानों से होकर।",
+"At the daswadwar the jiva leaves the body, free of the sorrows of kaal for ever, and never returns to the womb.": "दशमद्वार पर जीव देह छोड़ता है, काल के दुःखों से सदा के लिए मुक्त होकर, और फिर कभी गर्भ में नहीं लौटता।",
+"The Parmatma is satswarup — beyond the 52 letters; he cannot be written, spoken or described.": "परमात्मा सतस्वरूप है, 52 अक्षरों से परे; उसे न लिखा, न बोला, न वर्णन किया जा सकता है।",
+"He is unbroken sound; he never enters a womb, and gives relief from every misery.": "वह अखंड ध्वनि है; वह कभी गर्भ में नहीं आता, और हर दुःख से राहत देता है।",
+"Like the musk-deer searching the jungle for the fragrance in its own navel…": "जैसे कस्तूरी मृग अपनी ही नाभि की सुगंध को वन में खोजता फिरता है…",
+"Ram dwells in every soul — yet the world cannot see him, veiled by illusion.": "राम हर आत्मा में बसते हैं, फिर भी संसार उन्हें नहीं देख पाता, माया के परदे के कारण।",
+"The Sagun guru gives mantras, rituals, idols, yoga and miracles — and keeps the disciple in the mouth of kaal.": "सगुण गुरु मंत्र, कर्मकांड, मूर्ति, योग और चमत्कार देता है, और शिष्य को काल के मुँह में ही रखता है।",
+"The Nirgun guru teaches “Brahm in all” and soham — yet the disciple is still in the mouth of kaal.": "निर्गुण गुरु “सब में ब्रह्म” और सोहं सिखाता है, फिर भी शिष्य काल के मुँह में ही रहता है।",
+"The true Satguru tells you only: chant Ram — no deity, no avatar — and reveals the Parmatma within.": "सच्चा सतगुरु केवल यही कहता है: राम का जाप करो, न कोई देवता, न कोई अवतार, और भीतर परमात्मा का भेद देता है।",
+"Surrendered to a Satguru, the jiva chants Ram with every breath, and turns inward.": "सतगुरु की शरण में जाकर जीव हर श्वास के साथ राम का जाप करता है और भीतर की ओर मुड़ता है।",
+"Down the front: Kantha (4 petals), Hridaya (8), Madhya (16), Nabhi (32), Linga (6). At the navel the five atmas fall away.": "आगे की ओर: कंठ (4 पंखुड़ी), हृदय (8), मध्य (16), नाभि (32), लिंग (6)। नाभि पर पाँचों आत्माएँ छूट जाती हैं।",
+"It turns at Mulghar: 4 petals on 64, the seat of Ganpati.": "वह मूलघर पर मुड़ता है: 64 पर 4 पंखुड़ी, गणपति का स्थान।",
+"Up the winding Banknaal, along the 21 swargas, to the Merusthan of Yama.": "घुमावदार बंकनाल से होकर, 21 स्वर्गों के साथ, यम के मेरुस्थान तक।",
+"Over the crown to Triguti, where Ganga, Yamuna and Saraswati meet. The mind falls away.": "शीर्ष पार करके त्रिकुटी तक, जहाँ गंगा, यमुना और सरस्वती मिलती हैं। मन वहीं छूट जाता है।",
+"Chidanand, Shiv-Brahm, Par-Brahm … and the Daswadwar, the tenth door.": "चिदानंद, शिव-ब्रह्म, पर-ब्रह्म… और दशमद्वार, दसवाँ द्वार।",
+"The siddha shila cracks. Unbroken sound fills every cell. Karma ends, and the jiva enters Amarlok for ever.": "सिद्ध शिला टूटती है। अखंड ध्वनि हर कोशिका में भर जाती है। कर्म समाप्त होते हैं, और जीव सदा के लिए अमरलोक में प्रवेश करता है।",
+"Four Rams: Atmaram, Ramachandra and Binduram all lead back into birth and death.": "चार राम: आत्माराम, रामचंद्र और बिंदुराम, सब जन्म-मरण में ही लौटाते हैं।",
+"Only the Ram of Satswarup Parmatma, chanted with each breath, ends the cycle for ever.": "केवल सतस्वरूप परमात्मा का राम, जो हर श्वास के साथ जपा जाए, चक्र को सदा के लिए समाप्त करता है।",
+"Things stand in pairs: happiness and misery, male and female, day and night, good and bad.": "संसार में सब कुछ जोड़ों में है: सुख और दुःख, नर और नारी, दिन और रात, अच्छा और बुरा।",
+"So there are two worlds: Mrutyu lok, and Amarlok.": "इसलिए दो लोक हैं: मृत्युलोक और अमरलोक।",
+"Mrutyu lok will be destroyed one day. Amarlok is neither created nor destroyed: it is there for ever.": "मृत्युलोक एक दिन नष्ट हो जाएगा। अमरलोक न बनता है न नष्ट होता है: वह सदा है।",
+"In Amarlok the Hans finds every pleasure he ever wished for set before him, and chooses as he likes.": "अमरलोक में हंस को वे सारे सुख मिलते हैं जिनकी उसने कभी इच्छा की थी, और वह मनचाहा चुनता है।",
+"Whatever he expects comes at once, in plenty, with no hard work. There is no commerce, and no worry of any kind.": "वह जो भी चाहता है, तुरंत और भरपूर मिलता है, बिना परिश्रम के। वहाँ न व्यापार है, न कोई चिंता।",
+"He receives an immortal divine body 1200 feet tall, shining like a hundred lakh suns.": "उसे 1200 फीट ऊँची अमर दिव्य देह मिलती है, सौ लाख सूर्यों जैसी चमकदार।",
+"That body never tires, unlike the body of Maya in Honkaal, so his joy never ends.": "वह देह कभी नहीं थकती, हौंकाल की माया की देह की तरह नहीं, इसलिए उसका आनंद कभी समाप्त नहीं होता।",
+"When the Hans laughs, diamonds and pearls fall from his mouth. Every Hans wears a pearl necklace.": "जब हंस हँसता है, तो उसके मुँह से हीरे-मोती झरते हैं। हर हंस मोतियों की माला पहनता है।",
+"His clothes never wear or tear. His blankets give a joyful fragrance. He bathes in amrit, and is always handsome.": "उनके वस्त्र कभी घिसते-फटते नहीं। उनके कंबल आनंददायक सुगंध देते हैं। वे अमृत से स्नान करते हैं और सदा सुंदर रहते हैं।",
+"Sixteen kinds of bungalows stand here: Hir, Moti, Ratna, Gyan, Chintamani bhavan and more.": "यहाँ सोलह प्रकार के बंगले हैं: हीर, मोती, रत्न, ज्ञान, चिंतामणि भवन और अन्य।",
+"Each has eight kinds of decorated chowks, such as manik chowk and chintamani chowk, set with gems that shine by themselves.": "हर एक में आठ प्रकार के सजे हुए चौक हैं, जैसे माणिक चौक और चिंतामणि चौक, जिनमें स्वयं चमकने वाले रत्न जड़े हैं।",
+"All the wealth needed is here, with stores of satswarup science, riddhi and siddhi.": "यहाँ आवश्यक सारा धन है, सतस्वरूप विज्ञान के भंडार, ऋद्धि और सिद्धि सहित।",
+"The beds and bungalows of the saints are immortal. The gardens give divine happiness.": "संतों के बिस्तर और बंगले अमर हैं। बगीचे दिव्य सुख देते हैं।",
+"The saints enjoy joyful play.": "संत आनंदमय लीला करते हैं।",
+"Beyond all this lies infinite happiness. It cannot be put into words; it is known only when the jiva reaches Amarlok.": "इन सबसे परे अनंत सुख है। उसे शब्दों में नहीं कहा जा सकता; जीव के अमरलोक पहुँचने पर ही उसका अनुभव होता है।",
+"In Amarlok, these sorrows do not exist.": "अमरलोक में ये दुःख नहीं होते।",
+"Nobody is poor in Amarlok.": "अमरलोक में कोई गरीब नहीं।",
+"All are equally wealthy.": "सब समान रूप से धनी हैं।",
+"The body is always young: no childhood, youth or old age, so no sorrow of age.": "देह सदा युवा रहती है: न बचपन, न जवानी, न बुढ़ापा, इसलिए आयु का कोई दुःख नहीं।",
+"The body is immortal, so there is no birth, and no sorrow of the womb.": "देह अमर है, इसलिए न जन्म है, न गर्भ का दुःख।",
+"No mind, no five atmas, no triguni maya: no karma, so no 84 lakh yonis, no sin, no hell.": "न मन, न पाँच आत्माएँ, न त्रिगुणी माया: कर्म नहीं, इसलिए न 84 लाख योनियाँ, न पाप, न नरक।",
+"No death before time, so no falling into agati.": "असमय मृत्यु नहीं, इसलिए अगति में गिरना नहीं।",
+"There is no mayavi body, so no disease and no deformity.": "मायावी देह नहीं, इसलिए न रोग, न विकलांगता।",
+"No mayavi body, so no sorrow of the mind.": "मायावी देह नहीं, इसलिए मन का कोई दुःख नहीं।",
+"None of the sorrows that keep returning in Honkaal. Only happiness, whenever the jiva wishes.": "हौंकाल के वे दुःख जो बार-बार लौटते हैं, उनमें से कोई नहीं। जब जीव चाहे, केवल सुख।",
+"Only joy, for ever.": "केवल आनंद, सदा के लिए।",
+"This art cannot be had through Honkaal gurus, nor from gurus of Maya who preach Brahma, Vishnu, Shankar, Shakti or other deities. Very few saints know it.": "यह कला न हौंकाल के गुरुओं से मिलती है, न माया के गुरुओं से जो ब्रह्मा, विष्णु, शंकर, शक्ति या अन्य देवताओं का उपदेश देते हैं। बहुत कम संत इसे जानते हैं।",
+"The satswarupi saints of Maharashtra: Namdeo, Raka and Baka.": "महाराष्ट्र के सतस्वरूपी संत: नामदेव, राका और बाका।",
+"Of Rajasthan: Dadu, Daryav and Pipa.": "राजस्थान के: दादू, दरियाव और पीपा।",
+"Of Punjab: Nanak and Ramcharan.": "पंजाब के: नानक और रामचरण।",
+"Of Kashi: Kabir.": "काशी के: कबीर।",
+"Today, by the grace of the aadi Satguru Sukhramji Maharaj of Rajasthan, many saints know the bhed of satswarup science. Many have reached Amarlok, and many more will.": "आज राजस्थान के आदि सतगुरु सुखरामजी महाराज की कृपा से अनेक संत सतस्वरूप विज्ञान का भेद जानते हैं। अनेक अमरलोक पहुँच चुके हैं, और अनेक पहुँचेंगे।",
+"Tobacco, liquor, meat and the like must be given up — they breed anger.": "तंबाकू, शराब, मांस और ऐसी चीज़ें छोड़नी होंगी, ये क्रोध को जन्म देती हैं।",
+"Anger destroys wisdom; without wisdom consciousness is lost, and the jiva drifts to hell or agati.": "क्रोध विवेक का नाश करता है; विवेक के बिना चेतना खो जाती है, और जीव नरक या अगति में भटकता है।",
+"We examine a clay pot carefully before we buy it…": "मिट्टी का घड़ा भी हम खरीदने से पहले ध्यान से परखते हैं…",
+"Yet few ask what fruit their worship will bear — or whether it leaves them in the mouth of kaal.": "फिर भी कम लोग पूछते हैं कि उनकी भक्ति का फल क्या होगा, या वह उन्हें काल के मुँह में ही छोड़ देगी क्या।",
+"The jiva was never created, and is no part of Brahm — immortal, since before the universe.": "जीव कभी बनाया नहीं गया, और ब्रह्म का अंश भी नहीं है, वह अमर है, सृष्टि से पहले से।",
+"Bound to five atmas and the mind, it tastes small pleasures and natural sorrows.": "पाँच आत्माओं और मन से बँधा होने के कारण वह छोटे सुख और स्वाभाविक दुःख भोगता है।",
+"Only by surrendering to a Satguru and gaining the bhed does it reach Amarlok for ever.": "केवल सतगुरु की शरण में जाकर और भेद पाकर ही वह सदा के लिए अमरलोक पहुँचता है।",
+"To free the soul from the mind and the five atmas, the Satswarup Saheb created the universe.": "आत्मा को मन और पाँच आत्माओं से मुक्त कराने के लिए सतस्वरूप साहेब ने सृष्टि रची।",
+"With satswarup science he made Honkaal Parbramh (first purush) and Ichchha (first stri), and taught Honkaal to give every soul a human body.": "सतस्वरूप विज्ञान से उसने हौंकाल परब्रह्म (प्रथम पुरुष) और इच्छा (प्रथम स्त्री) बनाए, और हौंकाल को हर आत्मा को मनुष्य देह देने की शिक्षा दी।",
+"From them came Shiv-Brahm, then Chidanand Brahm, then Mahatatwa. From Mahatatwa: Shakti, and akash, vayu, agni, jal, prithvi.": "उनसे शिव-ब्रह्म हुए, फिर चिदानंद ब्रह्म, फिर महातत्व। महातत्व से: शक्ति, और आकाश, वायु, अग्नि, जल, पृथ्वी।",
+"Shakti meditated on the purush, and an egg formed in the waters. From it Vishnu; from his navel a lotus; from the lotus Brahma; from Brahma’s brow, Shankar.": "शक्ति ने पुरुष का ध्यान किया, और जल में एक अंडा बना। उससे विष्णु; उनकी नाभि से कमल; कमल से ब्रह्मा; ब्रह्मा के भाल से शंकर।",
+"Shakti took three forms: Gauri, Lakshmi, Savitri. Shankar, Vishnu and Brahma were paired with them in that order.": "शक्ति ने तीन रूप लिए: गौरी, लक्ष्मी, सावित्री। शंकर, विष्णु और ब्रह्मा क्रम से उनके साथ जोड़े गए।",
+"With satswarup science they made earth, sky and patal: Satloka, Vaikuntha, Kailas, Shaktilok, 21 swargas, Yampuri, the 3 loks and 14 bhavans.": "सतस्वरूप विज्ञान से उन्होंने पृथ्वी, आकाश और पाताल रचे: सत्यलोक, वैकुंठ, कैलाश, शक्तिलोक, 21 स्वर्ग, यमपुरी, तीन लोक और 14 भवन।",
+"Then, on the Parmatma’s order, the four gave the jiva a human body.": "फिर परमात्मा के आदेश पर चारों ने जीव को मनुष्य देह दी।",
+"The jiva came down to taste pleasure; but at the first sorrow of kaal, it meditated on satswarup and went home to its aadi ghar.": "जीव सुख चखने नीचे आया; पर काल के पहले ही दुःख पर उसने सतस्वरूप का ध्यान किया और अपने आदि घर लौट गया।",
+"Again and again it came down, and again and again, it returned.": "वह बार-बार नीचे आया, और बार-बार लौट गया।",
+"Brahma, Vishnu, Mahadev and Shakti reasoned: to trap the jiva, they must create mrutyu lok, and make it forget satswarup science.": "ब्रह्मा, विष्णु, महादेव और शक्ति ने सोचा: जीव को फँसाने के लिए मृत्युलोक रचना होगा और उसे सतस्वरूप विज्ञान भुलाना होगा।",
+"But five atmas and the mind are with the jiva, and they too crave pleasure. And maya’s pleasure can be had only in maya.": "पर जीव के साथ पाँच आत्माएँ और मन हैं, और उन्हें भी सुख की चाह है। और माया का सुख माया में ही मिल सकता है।",
+"Brahma created the four Vedas — Rugved, Samved, Atharvaved, Yajurved — to give the pleasures of maya.": "ब्रह्मा ने माया के सुख देने के लिए चार वेद रचे: ऋग्वेद, सामवेद, अथर्ववेद, यजुर्वेद।",
+"He sent 88,000 rishis into mrutyu lok to preach the pleasures of the Vedas.": "उसने 88,000 ऋषियों को मृत्युलोक भेजा कि वे वेदों के सुखों का उपदेश दें।",
+"They taught jap, tap, sat, yagya and other rituals, as ways to gain pleasure.": "उन्होंने जप, तप, सत, यज्ञ और अन्य कर्मकांड सिखाए, सुख पाने के उपाय के रूप में।",
+"Mantras to fly, to walk on water, to grow four arms, to travel beneath the earth.": "उड़ने, पानी पर चलने, चार भुजाएँ उगाने और धरती के नीचे यात्रा करने के मंत्र।",
+"Vishnu created riddhi-siddhi, and avatars equipped with arts and tricks.": "विष्णु ने ऋद्धि-सिद्धि रचीं, और कला व चतुराई से लैस अवतार।",
+"He began the system of trade and wealth, to give the jiva pleasure.": "उसने जीव को सुख देने के लिए व्यापार और धन की व्यवस्था चलाई।",
+"Yet the jiva never let go of satswarup science: it meditated, and went back to its aadi ghar.": "फिर भी जीव ने सतस्वरूप विज्ञान कभी नहीं छोड़ा: उसने ध्यान किया और अपने आदि घर लौट गया।",
+"Shiv and Shakti saw: pleasure alone will not trap the jiva; at the first sorrow it would run home. So they hid sorrow inside the pleasures.": "शिव और शक्ति ने देखा: केवल सुख से जीव नहीं फँसेगा; पहले ही दुःख पर वह घर भाग जाएगा। इसलिए उन्होंने सुखों के भीतर दुःख छिपा दिए।",
+"While the jiva enjoyed, they seeded diseases within the pleasures.": "जब जीव सुख भोग रहा था, उन्होंने सुखों में रोग बो दिए।",
+"Only a vaidya could cure them; so some became physicians, and some made medicines.": "इन्हें केवल वैद्य ठीक कर सकता था; इसलिए कुछ चिकित्सक बने और कुछ दवाइयाँ बनाने लगे।",
+"Some became poets, singers and audience, and were lost in maya.": "कुछ कवि, गायक और श्रोता बने, और माया में खो गए।",
+"Some became veers — tantrics who foretell the weather and solve people’s troubles.": "कुछ वीर बने, तांत्रिक, जो मौसम बताते और लोगों की समस्याएँ सुलझाते हैं।",
+"Ego, anger, hate, love and attachment filled the jiva; illusion, fraud and a thirst for everything were born.": "अहंकार, क्रोध, घृणा, प्रेम और मोह ने जीव को भर दिया; भ्रम, छल और सब कुछ पाने की तृष्णा पैदा हुई।",
+"They made metal idols that ate the offerings by their power; seeing it, the jiva believed in idols.": "उन्होंने धातु की मूर्तियाँ बनाईं जो अपनी शक्ति से चढ़ावा खा जातीं; यह देखकर जीव मूर्तियों में विश्वास करने लगा।",
+"All this made the jiva hungry, so some took to farming.": "इस सबसे जीव को भूख लगी, इसलिए कुछ खेती करने लगे।",
+"Snakes, scorpions and giant beasts were made; some jivas busied themselves protecting others.": "साँप, बिच्छू और विशाल जानवर रचे गए; कुछ जीव दूसरों की रक्षा में लग गए।",
+"The six darshani — jogi, jangam, sevda, sannyasi, fakir, Brahman — taught tantra, mantra, yantra, and the pleasure in them.": "छह दर्शनी, जोगी, जंगम, सेवड़ा, संन्यासी, फकीर, ब्राह्मण, ने तंत्र, मंत्र, यंत्र और उनमें सुख सिखाया।",
+"All day the jiva was busy; at night they taught it to sleep.": "दिन भर जीव व्यस्त रहा; रात में उन्होंने उसे सोना सिखाया।",
+"Even the jiva who practised satswarup science at night was caught, instead of going home.": "जो जीव रात में सतस्वरूप विज्ञान का अभ्यास करता था, वह भी घर जाने के बजाय फँस गया।",
+"Thus every jiva was trapped in mrutyu lok; it forgot satswarup science, and began to do good and bad deeds.": "इस प्रकार हर जीव मृत्युलोक में फँस गया; वह सतस्वरूप विज्ञान भूल गया, और अच्छे-बुरे कर्म करने लगा।",
+"Acting through triguni maya means acting by the nature of Rajoguna, Satoguna or Tamoguna. This is karma.": "त्रिगुणी माया से कर्म करने का अर्थ है रजोगुण, सतोगुण या तमोगुण के स्वभाव से कर्म करना। यही कर्म है।",
+"Action by the nature of Rajoguna — for example, giving birth.": "रजोगुण के स्वभाव से कर्म: जैसे जन्म देना।",
+"Action by the nature of Satoguna — for example, nurturing.": "सतोगुण के स्वभाव से कर्म: जैसे पालन करना।",
+"Action by the nature of Tamoguna — anger, quarrelling and the like.": "तमोगुण के स्वभाव से कर्म: क्रोध, झगड़ा आदि।",
+"Bound by the five atmas and the mind, the jiva keeps doing good and bad deeds in the human body.": "पाँच आत्माओं और मन से बँधा जीव मनुष्य देह में अच्छे-बुरे कर्म करता रहता है।",
+"Surrender to a true Satguru. Chant Ram with every breath.": "सच्चे सतगुरु की शरण लो। हर श्वास के साथ राम का जाप करो।",
+"Sanchit karma burns away; the cycle of birth and death stops.": "संचित कर्म जल जाते हैं; जन्म-मरण का चक्र रुक जाता है।",
+"And the soul enters Amarlok — pure, and happy for ever.": "और आत्मा अमरलोक में प्रवेश करती है, शुद्ध और सदा सुखी।",
+"Satswarup pad": "सतस्वरूप पद",
+"Honkaal pad": "हौंकाल पद",
+"Jivbramh pad": "जीवब्रह्म पद",
+"Maya pad": "माया पद",
+"bhur": "भू",
+"bhuvar": "भुवर",
+"swar": "स्वर",
+"mahar": "मह",
+"jan": "जन",
+"tap": "तप",
+"sat": "सत्य",
+"tal": "तल",
+"atal": "अतल",
+"vital": "वितल",
+"sutal": "सुतल",
+"talatal": "तलातल",
+"rasatal": "रसातल",
+"mahatal": "महातल",
+"Mrutyu lok": "मृत्युलोक",
+"Brahma’s Satloka": "ब्रह्मा का सत्यलोक",
+"Vishnu’s Vaikuntha": "विष्णु का वैकुंठ",
+"Mahadev’s Kailas": "महादेव का कैलाश",
+"Shakti’s Shaktilok": "शक्ति का शक्तिलोक",
+"Yama’s Yampuri": "यम की यमपुरी",
+"Garbha · the womb": "गर्भ",
+"Nine months": "नौ महीने",
+"Amniotic fluid": "गर्भ-जल",
+"Heavy load": "भारी बोझ",
+"Stomach": "पेट",
+"Burning heat": "जलती गर्मी",
+"The prayer": "प्रार्थना",
+"The promise: only Ram": "वचन: केवल राम",
+"Hut": "झोपड़ी",
+"Bungalow": "बंगला",
+"Envy — sorrow of the mind": "ईर्ष्या, मन का दुःख",
+"Eyes — sight fades": "आँखें, रोशनी घटती है",
+"Ears — sound fades": "कान, आवाज़ घटती है",
+"Feet fail": "पैर जवाब देते हैं",
+"Endless diseases": "अनगिनत बीमारियाँ",
+"Unforeseen sorrow": "अनचाहा दुःख",
+"Ball strikes a bystander": "गेंद राहगीर को लगती है",
+"Police at the door — for nothing": "बिना कारण दरवाज़े पर पुलिस",
+"Yamdoots": "यमदूत",
+"Chief Yama · Dharmaraj": "प्रधान यम · धर्मराज",
+"Nine doors": "नौ द्वार",
+"Yachnik body · no escape": "याचनिक देह · बचने का रास्ता नहीं",
+"Pain felt many times over": "पीड़ा कई गुना होकर लगती है",
+"Male buffalo": "भैंसा",
+"River of blood-red heat": "रक्त जैसी लाल गरम नदी",
+"Poisonous creatures bite": "विषैले जीव डसते हैं",
+"Tangled jungle": "उलझा हुआ वन",
+"Yamadwara": "यमद्वार",
+"Chitra": "चित्र",
+"Gupt": "गुप्त",
+"The promise made in the womb": "गर्भ में किया वचन",
+"Contract broken": "वचन टूटा",
+"Hands & feet": "हाथ और पैर",
+"Face": "मुँह",
+"Weapon of sharp nails": "नुकीले नखों वाला शस्त्र",
+"Dharmaraj": "धर्मराज",
+"14 assistant Yamas": "14 सहायक यम",
+"A crore Yamdoots under each": "हर एक के अधीन एक करोड़ यमदूत",
+"Mammals": "जरायुज (स्तनधारी)",
+"Oviparous": "अंडज",
+"Seeds & germination": "बीज और उद्भिज",
+"Microorganisms": "सूक्ष्म जीव",
+"Bull’s yoni · overloaded": "बैल की योनि · अधिक बोझ",
+"Hungry, thirsty — no one cares": "भूखा, प्यासा, पर किसी को परवाह नहीं",
+"Horse of the rope-walkers": "डोंबारी का घोड़ा",
+"Bearing the family’s whole load": "पूरे परिवार का बोझ उठाता है",
+"Snakebite": "साँप का डसना",
+"Accident": "दुर्घटना",
+"Plots to kill a satswarupi saint": "सतस्वरूपी संत को मारने की योजना",
+"Defames the Parmatma": "परमात्मा की निंदा",
+"Animal sacrifice to deities": "देवताओं के लिए पशु-बलि",
+"Agati yoni": "अगति योनि",
+"Mouth like a pinpoint": "सुई की नोक जैसा मुँह",
+"A vast belly": "विशाल पेट",
+"Guarded well": "पहरे वाला कुआँ",
+"Guarded pond": "पहरे वाला तालाब",
+"Guarded river": "पहरे वाली नदी",
+"Waste water of toilets and baths": "शौचालय और स्नानघर का गंदा पानी",
+"No time limit": "कोई समय-सीमा नहीं",
+"Surrender to a Satguru": "सतगुरु की शरण",
+"Freed from agati": "अगति से मुक्त",
+"Rajo — birth": "रजो: जन्म",
+"Sato — nurture": "सतो: पालन",
+"Tamo — anger": "तमो: क्रोध",
+"Sanchit — the stored account": "संचित: जमा खाता",
+"Prarabdha — this life’s share": "प्रारब्ध: इस जीवन का हिस्सा",
+"Kriyaman — acts done now": "क्रियमाण: अभी किए जा रहे कर्म",
+"Satya": "सत्य",
+"Treta": "त्रेता",
+"Dvapara": "द्वापर",
+"Kali": "कलि",
+"Once in four yugas": "चार युगों में एक बार",
+"A bubble on water": "पानी का बुलबुला",
+"Brahma · Satloka": "ब्रह्मा · सत्यलोक",
+"Vishnu · Vaikuntha": "विष्णु · वैकुंठ",
+"Shankar · Kailas": "शंकर · कैलाश",
+"Shakti · Shaktilok": "शक्ति · शक्तिलोक",
+"Indra · king of 33 crore devtas": "इंद्र · 33 करोड़ देवताओं का राजा",
+"Salokya — entry into Vaikuntha": "सालोक्य: वैकुंठ में प्रवेश",
+"Samipya — a seat in the assembly": "सामीप्य: सभा में स्थान",
+"Sayujya — beside Vishnu like a brother": "सायुज्य: विष्णु के भाई की तरह साथ",
+"Sarupya — merged in His form": "सारूप्य: उनके रूप में समा जाना",
+"Back to the womb · 84 lakh yonis": "गर्भ में वापसी · 84 लाख योनि",
+"Heaven, then hell, then the womb": "स्वर्ग, फिर नरक, फिर गर्भ",
+"Beautiful body": "सुंदर देह",
+"Healthy body": "स्वस्थ देह",
+"Born a king": "राजा का जन्म",
+"Born rich": "धनवान का जन्म",
+"Hell · agati — a ghost": "नरक · अगति: प्रेत",
+"No pleasure, no sorrow": "न सुख, न दुःख",
+"Some stay till mahapralaya": "कुछ महाप्रलय तक रुकते हैं",
+"Brahm seen in everyone": "सबमें ब्रह्म का दर्शन",
+"Soham — ajappa jaap": "सोहं, अजपा जाप",
+"Banknaal": "बंकनाल",
+"Daswadwar · the tenth door": "दशमद्वार · दसवाँ द्वार",
+"Chant “Ram”": "“राम” जाप",
+"6 points east · 6 west": "6 पूर्व · 6 पश्चिम",
+"Satswarup pad · the land of happiness": "सतस्वरूप पद · सुख का धाम",
+"Beyond the 52 letters — ne-akshar": "52 अक्षरों से परे, नेअक्षर",
+"Unbroken sound": "अखंड ध्वनि",
+"Ram within": "भीतर राम",
+"Guru of Sagun — ritual & miracle": "सगुण का गुरु: कर्मकांड और चमत्कार",
+"Guru of Nirgun — soham": "निर्गुण का गुरु: सोहं",
+"Satguru — only “Ram”": "सतगुरु: केवल “राम”",
+"Kantha kamal · 4 petals · Saraswati & Jiva": "कंठ कमल · 4 पंखुड़ी · सरस्वती और जीव",
+"Hridaya kamal · 8 petals · Mahadev & Parvati": "हृदय कमल · 8 पंखुड़ी · महादेव और पार्वती",
+"Madhya kamal · 16 petals · nothing here": "मध्य कमल · 16 पंखुड़ी · यहाँ कुछ नहीं",
+"Nabhi kamal · 32 petals · Vishnu & Laxmi": "नाभि कमल · 32 पंखुड़ी · विष्णु और लक्ष्मी",
+"Linga sthan · 6 petals · Brahma": "लिंग स्थान · 6 पंखुड़ी · ब्रह्मा",
+"Mulghar · 4 petals on 64 · Ganpati": "मूलघर · 64 पर 4 पंखुड़ी · गणपति",
+"Ram … Ram …": "राम … राम …",
+"Bankanaal, the winding path": "बंकनाल, घुमावदार मार्ग",
+"21 swargas · 33 crore devtas": "21 स्वर्ग · 33 करोड़ देवता",
+"Merusthan · place of Yama": "मेरुस्थान · यम का स्थान",
+"Triguti · 2 petals · Ganga, Yamuna, Saraswati": "त्रिकुटी · 2 पंखुड़ी · गंगा, यमुना, सरस्वती",
+"Chidanand Brahm": "चिदानंद ब्रह्म",
+"Shiv-Brahm": "शिव-ब्रह्म",
+"Par-Brahm": "पर-ब्रह्म",
+"Siddha shila": "सिद्ध शिला",
+"Amarlok": "अमरलोक",
+"Atmaram — the soul": "आत्माराम: आत्मा",
+"Ramachandra — Vishnu’s avatar": "रामचंद्र: विष्णु के अवतार",
+"Binduram — Honkaal": "बिंदुराम: हौंकाल",
+"Satswarup Ram — the true Ram": "सतस्वरूप राम: सच्चा राम",
+"Happiness · Misery": "सुख · दुःख",
+"Female · Male": "नारी · नर",
+"Day · Night": "दिन · रात",
+"Good · Bad": "अच्छा · बुरा",
+"Mrutyu lok · will be destroyed": "मृत्युलोक · नष्ट होगा",
+"Amarlok · neither created nor destroyed": "अमरलोक · न बना, न नष्ट होगा",
+"Hir bhavan": "हीर भवन",
+"Moti bhavan": "मोती भवन",
+"Ratna bhavan": "रत्न भवन",
+"Gyan bhavan": "ज्ञान भवन",
+"Chintamani bhavan": "चिंतामणि भवन",
+"16 kinds of bungalows": "16 प्रकार के बंगले",
+"Manik chowk": "माणिक चौक",
+"Chintamani chowk": "चिंतामणि चौक",
+"1200-ft body, never tires": "1200 फीट की देह, कभी नहीं थकती",
+"Light of 100 lakh suns": "सौ लाख सूर्यों का तेज",
+"Every pleasure before him": "हर सुख सामने",
+"No toil · no trade · no worry": "न परिश्रम · न व्यापार · न चिंता",
+"Pearls & diamonds when he laughs": "हँसने पर मोती और हीरे",
+"Clothes never wear out": "वस्त्र कभी घिसते नहीं",
+"Fragrant blankets": "सुगंधित कंबल",
+"Bath of amrit · always handsome": "अमृत स्नान · सदा सुंदर",
+"All the wealth needed is here": "आवश्यक सारा धन यहीं है",
+"Stores of satswarup science": "सतस्वरूप विज्ञान के भंडार",
+"Riddhi · Siddhi": "ऋद्धि · सिद्धि",
+"Immortal beds & saints’ bungalows": "अमर बिस्तर और संतों के बंगले",
+"Gardens of divine joy": "दिव्य आनंद के बगीचे",
+"Saints at joyful play": "संत आनंदमय लीला में",
+"Infinite happiness · beyond words": "अनंत सुख · शब्दों से परे",
+"Poverty": "गरीबी",
+"Inequality": "असमानता",
+"Old age": "बुढ़ापा",
+"84 lakh yonis · narka": "84 लाख योनि · नरक",
+"Agati · ghost-life": "अगति: प्रेत जीवन",
+"Disease & deformity": "रोग और विकलांगता",
+"Sorrow of the mind": "मन का दुःख",
+"Honkaal’s sorrows": "हौंकाल के दुःख",
+"Namdeo · Maharashtra": "नामदेव · महाराष्ट्र",
+"Raka · Maharashtra": "राका · महाराष्ट्र",
+"Baka · Maharashtra": "बाका · महाराष्ट्र",
+"Dadu · Rajasthan": "दादू · राजस्थान",
+"Daryav · Rajasthan": "दरियाव · राजस्थान",
+"Pipa · Rajasthan": "पीपा · राजस्थान",
+"Nanak · Punjab": "नानक · पंजाब",
+"Ramcharan · Punjab": "रामचरण · पंजाब",
+"Kabir · Kashi": "कबीर · काशी",
+"Aadi Satguru Sukhramji Maharaj · Rajasthan": "आदि सतगुरु सुखरामजी महाराज · राजस्थान",
+"Tobacco": "तंबाकू",
+"Liquor": "शराब",
+"Meat": "मांस",
+"Anger": "क्रोध",
+"Wisdom lost": "विवेक नष्ट",
+"Consciousness lost": "चेतना नष्ट",
+"Examine it": "परखो",
+"…and worship?": "…और भक्ति?",
+"Jiva — eternal, uncreated": "जीव: शाश्वत, अनादि",
+"Five atmas + mind = maya": "पाँच आत्माएँ + मन = माया",
+"Satguru": "सतगुरु",
+"Surrender → the bhed": "शरण → भेद",
+"Satswarup Parmatma": "सतस्वरूप परमात्मा",
+"Honkaal Parbramh · first purush": "हौंकाल परब्रह्म · प्रथम पुरुष",
+"Ichchha · first stri": "इच्छा · प्रथम स्त्री",
+"Mahatatwa": "महातत्व",
+"Shakti": "शक्ति",
+"Akash": "आकाश",
+"Vayu": "वायु",
+"Agni": "अग्नि",
+"Jal": "जल",
+"Prithvi": "पृथ्वी",
+"Egg in the waters": "जल में अंडा",
+"Vishnu": "विष्णु",
+"Lotus from his navel": "नाभि से कमल",
+"Brahma": "ब्रह्मा",
+"Shankar · from Brahma’s brow": "शंकर · ब्रह्मा के भाल से",
+"Gauri": "गौरी",
+"Lakshmi": "लक्ष्मी",
+"Savitri": "सावित्री",
+"Swarg lok · 7 bhavans": "स्वर्ग लोक · 7 भवन",
+"Patal lok · 7 bhavans": "पाताल लोक · 7 भवन",
+"Shankar’s Kailas": "शंकर का कैलाश",
+"21 swargas": "21 स्वर्ग",
+"Jiva given a human body": "जीव को मनुष्य देह मिली",
+"Aadi ghar — the true home": "आदि घर, सच्चा घर",
+"Pleasure": "सुख",
+"Sorrow of kaal": "काल का दुःख",
+"Satswarup meditation": "सतस्वरूप का ध्यान",
+"Brahma · Vishnu · Mahadev · Shakti": "ब्रह्मा · विष्णु · महादेव · शक्ति",
+"5 atmas + the mind": "पाँच आत्माएँ + मन",
+"Rugved": "ऋग्वेद",
+"Samved": "सामवेद",
+"Atharvaved": "अथर्ववेद",
+"Yajurved": "यजुर्वेद",
+"88,000 rishis": "88,000 ऋषि",
+"Jap · tap · sat · yagya": "जप · तप · सत · यज्ञ",
+"To fly": "उड़ना",
+"To walk on water": "पानी पर चलना",
+"Four arms": "चार भुजाएँ",
+"Riddhi-siddhi": "ऋद्धि-सिद्धि",
+"Avatars with arts and tricks": "कला और चतुराई वाले अवतार",
+"Trade and wealth": "व्यापार और धन",
+"Ego": "अहंकार",
+"Hate": "घृणा",
+"Love": "प्रेम",
+"Attachment": "मोह",
+"Jogi": "जोगी",
+"Jangam": "जंगम",
+"Sevda": "सेवड़ा",
+"Sannyasi": "संन्यासी",
+"Fakir": "फकीर",
+"Brahman": "ब्राह्मण",
+"Disease hidden in pleasure": "सुख में छिपा रोग",
+"Vaidya": "वैद्य",
+"Poet · singer · audience": "कवि · गायक · श्रोता",
+"Veer — tantric": "वीर · तांत्रिक",
+"Metal idols eat the offerings": "धातु की मूर्तियाँ चढ़ावा खाती हैं",
+"Farming": "खेती",
+"Beasts and the protectors": "जानवर और रक्षक",
+"Sleep": "नींद",
+"Caught at night": "रात में पकड़ा गया",
+"Trapped in mrutyu lok": "मृत्युलोक में फँसा",
+"Rajo": "रजो",
+"Sato": "सतो",
+"Tamo": "तमो",
+"Five atmas + mind bind the jiva": "पाँच आत्माएँ + मन जीव को बाँधते हैं",
+"Month # of #": "महीना # / #",
+"Brisk walk — every step a jolt": "तेज़ चाल, हर कदम एक झटका",
+"# × # crore = # Yamdoots": "# × # करोड़ = # यमदूत",
+"# kinds of weapons": "# प्रकार के शस्त्र",
+"# weapons": "# शस्त्र",
+"Mine # of #": "खान # / #",
+"# yonis of sorrow": "# योनियों का दुःख",
+"# breaths given": "# साँसें दी गईं",
+"Breaths unfinished": "साँसें अधूरी",
+"# years…": "# वर्ष…",
+"# / # yagyas": "# / # यज्ञ",
+"# years": "# वर्ष",
+"Joy # · Sorrow #": "सुख # · दुःख #",
+"Never returns to the womb": "गर्भ में कभी नहीं लौटता",
+"Trapped in the web of maya": "माया के जाल में फँसा",
+"Secret of the Universe": "सृष्टि का रहस्य",
+"& Satswarup Bhakti": "& सतस्वरूप भक्ति",
+"Satswarup Bhakti": "सतस्वरूप भक्ति",
+"Ram in every breath — the bhed of a true Satguru — ends birth and death.": "हर श्वास में राम: सच्चे सतगुरु का भेद जन्म-मरण का अंत करता है।"
+});
+
 /* ================= ENGINE: helpers, renderer, sky ================= */
 const T=THREE,REV=parseInt(T.REVISION,10)||128,LIN=REV>=152,LK=REV>=155?Math.PI:1,TAU=Math.PI*2;
 const $=id=>document.getElementById(id);
@@ -212,7 +746,7 @@ function ledgerTex(){const c=document.createElement('canvas');c.width=256;c.heig
 /* ---- scene registry ---- */
 const scenes=[];
 function def(o){o.g=new T.Group();o.g.visible=false;scene.add(o.g);o.labs=[];
-  o.L=(text,src,t0,t1,cls='')=>{const el=document.createElement('div');el.className='lab '+cls;el.textContent=text;el.style.opacity=0;labelsEl.appendChild(el);o.labs.push({el,src,t0,t1});};
+  o.L=(text,src,t0,t1,cls='')=>{const el=document.createElement('div');el.className='lab '+cls;el._en=text;el.textContent=trS(text);el.style.opacity=0;labelsEl.appendChild(el);o.labs.push({el,src,t0,t1});};
   o.upd=o.build(o.g,o)||(()=>{});
   if(Array.isArray(o.cam))o.cam=spline(o.cam);
   scenes.push(o);}
@@ -429,6 +963,10 @@ function pretaFig(){const f=figure({ghost:true,s:.8,col:0x9a7a98}),u=f.userData;
   const belly=part(GS,stdM(0x6a2a3a,.5,0,0x401020,.5,{transparent:true,opacity:.7,depthWrite:false}),u.body,0,1.25,.22,.7,.62,.55);belly.castShadow=false;
   u.mats.skin.opacity=.55;part(GS,stdM(0x000000,1),u.head,0,-.1,.27,.012);u.belly=belly;return f;}
 
+function chairMesh(col){const g=new T.Group(),wd=stdM(0x6a4a28,.8,0,0,.12,{bumpMap:BARKB,bumpScale:2}),cu=stdM(col||0xc83a3a,.7,0,col||0xc83a3a,.2);
+  part(GB,wd,g,0,.38,0,.9,.1,.8);part(GB,cu,g,0,.46,.02,.8,.08,.7);part(GB,wd,g,0,.95,-.4,.9,1,.08);part(GB,cu,g,0,.95,-.34,.76,.86,.06);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>part(GB,wd,g,q[0]*.4,.18,q[1]*.35,.08,.36,.08));[-1,1].forEach(k=>part(GB,wd,g,k*.46,.62,0,.07,.07,.7));return g;}
+
 /* ================= SCENES 1-12 ================= */
 const ease=u=>{u=clamp(u);return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;};
 let STAT='';const stat=x=>{STAT=x||'';};
@@ -576,6 +1114,7 @@ def({name:'Sorrow of the Womb',dur:32,mood:3,sky:[0x14060a,0x4a1410,0xb0502a],fo
    const mo=clamp((t-4)/4.2);beads.forEach((b,i)=>{const on=mo*9>i?1:0;b.material.opacity=(on*.85+.12)*win(t,3.6,9,.5);});ring0.material.opacity=.25*win(t,3.6,9,.5);
    if(t>4&&t<8.4)stat('Month '+Math.min(9,1+Math.floor(mo*9))+' of 9');else if(t>11.5&&t<15)stat('Brisk walk — every step a jolt');else if(t>15.2&&t<18)stat('Heavy load');else if(t>21.2&&t<24.4)stat('Burning heat');else stat('');
    /* food, steam, heat */
+   tab.visible=t>17.5;steam.visible=t>17.5;
    food.forEach((f,i)=>{f.visible=!(eat>.02&&i<Math.floor(eat*5)*.0)&&true;});
    w.fc.visible=eat>.05&&t<21.6;for(let i=0;i<fcn;i++){const u=((t*.45+i/fcn)%1),p=FP.getPoint(u);fcp[i*3]=p.x;fcp[i*3+1]=p.y;fcp[i*3+2]=p.z;}touch(w.fc);
    const stp=steam.userData.pos;steam.material.opacity=.3*win(t,17.6,24.4,.6);for(let i=0;i<30;i++){const u=(t*.3+i/30)%1;stp[i*3]=-.6+Math.sin(i*5+t)*.12;stp[i*3+1]=1.7+u*1.1;stp[i*3+2]=1.2+Math.cos(i*3+t)*.12;}touch(steam);
@@ -1248,7 +1787,7 @@ def({name:'Fruits of Worship I · Sagun Bhakti',dur:40,mood:4,sky:[0x070a1c,0x1d
   keyLight(g,0xffb078,1,V(6,14,10),10);const gnd=groundMesh(100,8,0x9a7a70);g.add(gnd);const ct=part(GC,stdM(0x6a5a58,.9,0,0,.12,{bumpMap:ROCKB,bumpScale:2}),g,0,.06,0,5,.12,5);ct.castShadow=false;
   const fire=flameFx(1.6,[0xff5a1a,0xffa03a,0xffe08a]);fire.position.set(0,.6,-1.6);g.add(fire);part(GC,stdM(0x3a2a20,.9),g,0,.18,-1.6,.8,.3,.8);const fl=plight(g,0xff8a3a,1.4,10,V(0,1.4,-1.2));
   const dv=figure({human:true,s:.62,cloth:0xf0e8d0});g.add(dv);eyesOn(dv);const du=dv.userData;
-  const isl=F1I.map((p,i)=>{const o=islandMesh(F1C[i]);o.position.set(p[0],p[1],p[2]);g.add(o);return o;});
+  const isl=F1I.map((p,i)=>{const o=islandMesh(F1C[i]);o.position.set(p[0],p[1],p[2]);const ch=chairMesh(F1C[i]);ch.position.y=.16;o.add(ch);g.add(o);return o;});
   const sym=F1I.map((p,i)=>{const o=symbol(F1K[i],F1C[i]);o.position.set(p[0],p[1]+2.4,p[2]);o.scale.setScalar(.01);g.add(o);return o;});
   const gh=F1I.map((p,i)=>{const o=figure({ghost:true,s:.62,col:F1C[i]});o.visible=false;g.add(o);return o;});
   const stm=F1I.map((p,i)=>{const o=pts(26,{size:.14,color:F1C[i],op:0});g.add(o);return o;});
@@ -1274,10 +1813,9 @@ def({name:'Fruits of Worship I · Sagun Bhakti',dur:40,mood:4,sky:[0x070a1c,0x1d
     for(let k=0;k<26;k++){const w=((a*.5+k/26)%1);bez(A0,SM,V(F1I[i][0],F1I[i][1]+2.3,F1I[i][2]),w,o1);sp[k*3]=o1.x+Math.sin(k*4+t*6)*.06;sp[k*3+1]=o1.y;sp[k*3+2]=o1.z;}touch(stm[i]);
     isl[i].userData.gl.material.opacity=.15+.4*win(a,2,6.2,.8)+.1*Math.sin(t*2+i)-.5*sstep(33,38,t)*.0;
     const asc=sstep(2.8,4.9,a);g1.visible=a>2.8&&t<39;
-    if(g1.visible){const fall=sstep(33+i*.2,38.2,t);bez(A0,V(F1I[i][0]*.4,F1I[i][1]*.8,-4),V(F1I[i][0],F1I[i][1]+.62,F1I[i][2]),asc,pos);
-     if(fall>0){B0.set(F1I[i][0]*.5,F1I[i][1]*.35,-4.5);C0.set(0,.8,-2.6);bez(V(F1I[i][0],F1I[i][1]+.62,F1I[i][2]),B0,C0,fall,pos);}
-     g1.position.copy(pos);const gu=g1.userData;stand(g1);const joy=asc>.95&&fall<.05?1:0;gu.shL.rotation.x=gu.shR.rotation.x=-2.5*joy*(.7+.3*Math.sin(t*5+i));g1.position.y+=joy*Math.abs(Math.sin(t*3+i))*.1;
-     gu.mats.skin.color.copy(C(F1C[i]).lerp(C(0xff2a1a),fall));gu.mats.skin.emissive.copy(C(F1C[i]).lerp(C(0xff2a1a),fall));g1.scale.setScalar(.62*Math.max(.03,1-sstep(37.4,39,t)*.9));}
+    if(g1.visible){const fall=sstep(33+i*.2,38.2,t);bez(A0,V(F1I[i][0]*.4,F1I[i][1]*.8,-4),V(F1I[i][0],F1I[i][1]+.16,F1I[i][2]+.05),asc,pos);
+     if(fall>0){B0.set(F1I[i][0]*.5,F1I[i][1]*.35,-4.5);C0.set(0,.8,-2.6);bez(V(F1I[i][0],F1I[i][1]+.16,F1I[i][2]+.05),B0,C0,fall,pos);}
+     g1.position.copy(pos);const gu=g1.userData;stand(g1);const joy=sstep(.9,1,asc)*(1-sstep(0,.05,fall));gu.hipL.rotation.x=gu.hipR.rotation.x=-1.5*joy;gu.knL.rotation.x=gu.knR.rotation.x=1.5*joy;gu.body.position.y=-.62*joy;gu.shL.rotation.x=gu.shR.rotation.x=-.3*joy;gu.elL.rotation.x=gu.elR.rotation.x=-1.0*joy;gu.head.rotation.y=Math.sin(t*.7+i)*.15*joy;gu.mats.skin.color.copy(C(F1C[i]).lerp(C(0xff2a1a),fall));gu.mats.skin.emissive.copy(C(F1C[i]).lerp(C(0xff2a1a),fall));g1.scale.setScalar(.62*Math.max(.03,1-sstep(37.4,39,t)*.9));}
    }
    vx.userData.upd(t,sstep(33,35,t)*(1-sstep(39,40,t)*0));
    if(t>36&&t<39)shake(.03);
@@ -1307,7 +1845,7 @@ def({name:'Fruits of Worship II · Rituals and Their Fruits',dur:36,mood:4,sky:[
   const a4=glow(0xffd860,4,0);a4.position.set(F2X(4)+4,1.2,0);g.add(a4);
   const r5=mk(5,{ghost:true,s:.62,col:0x802020});const re=[-1,1].map(k=>{const e=glow(0xff2a1a,.3,1);e.position.set(k*.1,.08,.26);r5.userData.head.add(e);return e;});
   /* station 0: heaven, hell, womb */
-  const isl=islandMesh(0xffe28a);isl.position.set(F2X(0)+1.5,7,-4);g.add(isl);
+  const isl=islandMesh(0xffe28a);isl.position.set(F2X(0)+1.5,7,-4);const ch0=chairMesh(0xffe28a);ch0.position.y=.16;isl.add(ch0);g.add(isl);
   const pit=new T.Mesh(new T.CircleGeometry(1.8,32),new T.MeshBasicMaterial({color:0x2a0404,fog:false}));pit.rotation.x=-Math.PI/2;pit.position.set(F2X(0)+4.2,.09,.4);g.add(pit);
   const hf=[0,1,2,3].map(i=>{const f=flameFx(1.4,[0xff3a1a,0xff8a2a,0xffd070]);f.position.set(F2X(0)+4.2+Math.cos(i*1.57)*1.3,.5,.4+Math.sin(i*1.57)*1.3);g.add(f);return f;});const hl=plight(g,0xff4a1a,0,10,V(F2X(0)+4.2,1.4,.4));
   const vx=vortex(g,F2X(0)+7.2,0);const gh=figure({ghost:true,s:.62,col:0xffe28a});g.add(gh);gh.visible=false;
@@ -1326,8 +1864,8 @@ def({name:'Fruits of Worship II · Rituals and Their Fruits',dur:36,mood:4,sky:[
    /* 0 — heaven, hell, womb */
    {const u=act(0),x=F2X(0),d=dv[0].userData,pr=u>=0?win(u,0,2.6,.4):0;sit(dv[0],-.62*pr);d.shL.rotation.x=-.4*pr;d.elL.rotation.x=-1.4*pr;d.shR.rotation.x=-.4*pr;d.elR.rotation.x=-1.4*pr;
     gh.visible=u>2.4&&u<8;if(gh.visible){const a=sstep(2.4,3.6,u),b=sstep(5,6,u),c=sstep(6.8,8,u),gu=gh.userData;stand(gh);
-     if(c>0){bez(V(x+4.2,.9,.4),V(x+6,2,.2),V(x+7.2,.2,0),c,P);}else if(b>0){bez(V(x+1.5,7.6,-4),V(x+3,5,-2),V(x+4.2,.9,.4),b,P);}else bez(V(x-3,1.2,0),V(x-1,8,-3),V(x+1.5,7.6,-4),a,P);gh.position.copy(P);
-     const joy=a>.98&&b<.02?1:0;gu.shL.rotation.x=gu.shR.rotation.x=-2.5*joy;const hot=sstep(5.6,6.4,u);gu.mats.skin.color.copy(C(0xffe28a).lerp(C(0xff3a1a),hot));gu.mats.skin.emissive.copy(gu.mats.skin.color);
+     if(c>0){bez(V(x+4.2,.9,.4),V(x+6,2,.2),V(x+7.2,.2,0),c,P);}else if(b>0){bez(V(x+1.5,7.18,-3.95),V(x+3,5,-2),V(x+4.2,.9,.4),b,P);}else bez(V(x-3,1.2,0),V(x-1,8,-3),V(x+1.5,7.18,-3.95),a,P);gh.position.copy(P);
+     const joy=sstep(.9,1,a)*(1-sstep(0,.05,b));gu.hipL.rotation.x=gu.hipR.rotation.x=-1.5*joy;gu.knL.rotation.x=gu.knR.rotation.x=1.5*joy;gu.body.position.y=-.62*joy;gu.shL.rotation.x=gu.shR.rotation.x=-.3*joy;gu.elL.rotation.x=gu.elR.rotation.x=-1.0*joy;const hot=sstep(5.6,6.4,u);gu.mats.skin.color.copy(C(0xffe28a).lerp(C(0xff3a1a),hot));gu.mats.skin.emissive.copy(gu.mats.skin.color);
      gh.scale.setScalar(.62*Math.max(.03,1-c*.9));if(hot>.2&&c<.5){gu.body.rotation.z=Math.sin(t*18)*.1;gu.shL.rotation.x=gu.shR.rotation.x=-1.6;}}
     isl.userData.gl.material.opacity=.45*win(u<0?0:u,2,5.2,.6);hf.forEach(f=>flm(f,t,win(u<0?0:u,4.8,7.4,.6)));hl.intensity=2.2*win(u<0?0:u,4.8,7.4,.6)*(REV>=155?20:2);vx.userData.upd(t,win(u<0?0:u,6.4,8,.5));
     if(u>6.5)stat('43,20,000 years');}
@@ -1848,35 +2386,240 @@ def({name:'Formation of the Universe',dur:33,mood:0,sky:[0x03030e,0x120a30,0x2a1
    const hs=ease((t-23.4*FK)/(1.4*FK));setOrb(spark,Math.max(.001,sstep(21.6*FK,22.8*FK,t)*(1-hs))*(1+.1*Math.sin(t*6)));
    hum.scale.setScalar(Math.max(.001,hs)*1.8);hg.material.opacity=.6*hs;};}});
 
-/* 22 — THE TRAP OF MAYA */
-def({name:'The Web of Maya',dur:16,mood:1,sky:[0x0a0620,0x2a1148,0x4a1a30],fog:[0x160a28,.009],stars:.8,
- cam:[[0,0,10,34,0,5,0],[4,-10,9,28,0,4,0],[8,8,7,26,0,3,0],[12,0,12,30,0,6,0],[16,0,16,38,0,10,0]],
- caps:[[0,4,'To keep the jiva from returning home, Brahma spread the four Vedas and 88,000 rishis with their rituals of pleasure.'],[4,8,'Vishnu added riddhi-siddhi, avatars, trade and wealth — yet the jiva still remembered satswarup.'],[8,12.4,'So Shiv and Shakti seeded sorrow in every pleasure — disease, ego, anger, illusion — and the jiva was caught.'],[12.4,16,'It forgot satswarup science and began acting in Raj, Sat and Tam gunas: the web of karma.']],
- build(g,s){const gr=new T.Mesh(new T.CircleGeometry(48,48),new T.MeshStandardMaterial({color:0x140a22,roughness:1}));gr.rotation.x=-Math.PI/2;g.add(gr);
-  const portal=ringMesh(3.5,0xffe27a,.9,.15);portal.position.set(0,28,-6);g.add(portal);const pg=glow(0xffe27a,16,.6);pg.position.set(0,28,-6);g.add(pg);s.L('Aadi ghar — the true home',V(0,32,-6),.6,4.4);
-  const NL=44,lan=[];for(let i=0;i<NL;i++){const base=C().setHSL(.06+hash(i)*.12,.9,.6),m=new T.Mesh(new T.SphereGeometry(.55,12,8),new T.MeshBasicMaterial({color:base.clone(),fog:false}));
-   const p=V(R(-16,16),R(1.2,3.8),R(-12,10));m.position.copy(p);const gl=glow(base,4,.6);gl.position.copy(p);g.add(m,gl);lan.push({m,gl,base,p,ts:8.2+hash(i+50)*2.4});}
-  const NJ=90,jv=pts(NJ,{size:.5,vc:true,color:0xffffff});g.add(jv);const jd=[];
-  for(let i=0;i<NJ;i++){const a=R(0,TAU),r=R(2,15),hx=Math.cos(a)*r,hz=Math.sin(a)*r-2;let bi=0,bd=1e9;lan.forEach((L,k)=>{const d=(L.p.x-hx)**2+(L.p.z-hz)**2;if(d<bd){bd=d;bi=k;}});jd.push({hx,hz,by:R(3.5,8),tt:8.6+hash(i+9)*3.6,li:bi});}
-  const tg=new T.BufferGeometry(),ta=new Float32Array(NJ*6);tg.setAttribute('position',new T.BufferAttribute(ta,3));const th=new T.LineSegments(tg,new T.LineBasicMaterial({color:0xff3a5a,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));th.frustumCulled=false;g.add(th);
-  const books=[-9,-3,3,9].map(x=>{const b=new T.Mesh(new T.BoxGeometry(1.6,3.6,.5),solid(0xffd86a,.7,.4));b.position.set(x,2.2,-8);const bm=new T.Mesh(new T.CylinderGeometry(.9,.9,40,16,1,true),add(0xffd86a,.12));bm.position.set(x,22,-8);g.add(b,bm);return{b,bm};});s.L('Brahma: the four Vedas',V(0,5.6,-8),.6,4.2);
-  const sages=pts(300,{size:.3,color:0xffe27a,op:.9});g.add(sages);
-  const coins=[];for(let i=0;i<14;i++){const c=new T.Mesh(new T.CylinderGeometry(.6,.6,.09,20),solid(0xffd86a,.8,.3,.7));g.add(c);coins.push(c);}
-  const mk=[];for(let i=0;i<8;i++){const b=new T.Mesh(new T.BoxGeometry(1.8,1.1,1.3),solid(C().setHSL(i/8,.6,.55).getHex(),.5));b.position.set(-14+i*4,.55,R(8,14));g.add(b);mk.push(b);}s.L('Vishnu: riddhi-siddhi, avatars, trade',V(0,9.5,2),4.4,8);
-  s.L('Shiv & Shakti: sorrow within pleasure',V(0,6.5,0),8.4,12.4);
-  const gun=[[-5,0xff5a4a,'Rajo — birth'],[0,0xf2f2ff,'Sato — nurture'],[5,0x5a6aff,'Tamo — anger']].map(q=>{const o=orb(q[1],.55,8);o.position.set(q[0],14,-2);g.add(o);s.L(q[2],o,13,16,'sm');return o;});
-  return t=>{lan.forEach((L,i)=>{const k=sstep(L.ts,L.ts+1.2,t);L.m.material.color.copy(L.base).lerp(C(0x4a0a1a),k);L.gl.material.color.copy(L.base).lerp(C(0xff2a3a),k);L.gl.material.opacity=.6-.3*k+.2*k*hash(Math.floor(t*6)+i);L.m.position.y=L.p.y+Math.sin(t+i)*.2;L.gl.position.y=L.m.position.y;});
-   const jp=jv.userData.pos,jc=jv.userData.col;for(let i=0;i<NJ;i++){const d=jd[i],L=lan[d.li];const dart=Math.pow(Math.max(0,Math.sin(t*1.5+i*.9)),12);
-    const fx=d.hx+Math.sin(t*.6+i)*.8,fy=d.by+Math.sin(t*.8+i*1.7)*.7+dart*(26-d.by)*(.5+.5*hash(i)),fz=d.hz+Math.cos(t*.5+i)*.8+dart*(-6-d.hz)*.3;
-    const w=ease((t-d.tt)/1.1);jp[i*3]=lerp(fx,L.p.x+Math.sin(i)*.7,w);jp[i*3+1]=lerp(fy,L.p.y-.3+Math.cos(i)*.4,w);jp[i*3+2]=lerp(fz,L.p.z+Math.cos(i)*.7,w);
-    jc[i*3]=lerp(.9,.55,w);jc[i*3+1]=lerp(.95,.3,w);jc[i*3+2]=lerp(1,.4,w);
-    ta[i*6]=jp[i*3];ta[i*6+1]=jp[i*3+1];ta[i*6+2]=jp[i*3+2];ta[i*6+3]=lerp(jp[i*3],L.m.position.x,w);ta[i*6+4]=lerp(jp[i*3+1],L.m.position.y,w);ta[i*6+5]=lerp(jp[i*3+2],L.m.position.z,w);}
-   touch(jv);tg.attributes.position.needsUpdate=true;
-   const bv=win(t,.2,4.6,.8);books.forEach(b=>{b.b.scale.setScalar(.3+.7*sstep(.2,1.4,t));b.bm.material.opacity=.12*bv;});
-   sages.visible=t<6;const sp=sages.userData.pos;for(let i=0;i<300;i++){const u=(t*.3+i/300)%1;sp[i*3]=-10+((i*37)%20)+Math.sin(i+t)*.5;sp[i*3+1]=30*(1-u);sp[i*3+2]=-8+((i*13)%12);}touch(sages);sages.material.opacity=.9*win(t,.4,5.2,.8);
-   coins.forEach((c,i)=>{const e=sstep(4+i*.08,5+i*.08,t),a=t*.7+i*TAU/14;c.visible=e>0;c.scale.setScalar(Math.max(.001,e));c.position.set(Math.cos(a)*(6+i%3*3),5+i%4*1.2+Math.sin(t*2+i)*.3,Math.sin(a)*(6+i%3*3)-2);c.rotation.set(t*2+i,t,0);});
-   mk.forEach((b,i)=>{b.scale.setScalar(Math.max(.001,ease((t-4.6-i*.25)/1)));});
-   gun.forEach((o,i)=>{setOrb(o,sstep(12.8,13.8,t)*(1+.1*Math.sin(t*3+i)));});};}});
+/* 22a — WEB OF MAYA I: THE PLAN */
+const WMT=[[0,8],[8,15]];
+def({name:'Web of Maya I · The Plan',dur:27,mood:1,sky:[0x0a0620,0x2a1148,0x5a2a40],fog:[0x160a28,.01],stars:.8,lit:[.4,.22],
+ cam:[[0,-5,3,10,0,6,0],[2,-4.6,2.6,6.5,-3.4,1.8,0],[4.6,0,2.2,6,2,1.6,0],[7,-2,3,9,0,8,0],[8.6,-4.5,3,9,-1,6,0],[12,3,2.6,6,0,3,0],[14.6,0,5,12,0,10,0],[15.4,18,3.4,8,22,2.4,0],[21,24,3,7,22,2.6,0],[27,22,5,12,22,3,0]],
+ caps:[[0,8,'The jiva came down to taste pleasure; but at the first sorrow of kaal, it meditated on satswarup and went home to its aadi ghar.'],[8,15,'Again and again it came down, and again and again, it returned.'],[15.4,21,'Brahma, Vishnu, Mahadev and Shakti reasoned: to trap the jiva, they must create mrutyu lok, and make it forget satswarup science.'],[21,27,'But five atmas and the mind are with the jiva, and they too crave pleasure. And maya’s pleasure can be had only in maya.']],
+ sfx:[[2.8,'pop'],[4.8,'boom'],[6,'shine'],[10.8,'pop'],[12.4,'boom'],[16,'shine'],[24,'pop']],
+ build(g,s){
+  keyLight(g,0xc89aff,.9,V(6,14,10),12).shadow.camera.far=100;const gnd=groundMesh(240,16,0x6a5a80);gnd.position.x=12;g.add(gnd);const hz=hazeFx(g,16,50,12,0x4a2a6a,.14,12);
+  const portal=ringMesh(3.5,0xffe27a,.9,.15);portal.position.set(0,26,-8);g.add(portal);const pg=glow(0xffe27a,16,.6);pg.position.set(0,26,-8);g.add(pg);
+  const th=curveTube([[0,26,-8],[-1,16,-5],[-2,7,-2],[-3.4,.2,0]],0xffe27a,.45,.04);g.add(th);
+  /* the garden of pleasure and the mist of kaal */
+  const bk=stdM(0x4a3020,.9,0,0,.12,{bumpMap:BARKB,bumpScale:3}),lf=stdM(0x4a8a3a,.8,0,0x0a2a04,.3),fr=[];
+  const tree=new T.Group();part(GC,bk,tree,0,1.5,0,.3,3,.3);for(let i=0;i<5;i++)part(GS,lf,tree,Math.cos(i*1.3)*.9,3.3+Math.sin(i)*.4,Math.sin(i*1.3)*.9,1.3,.9,1.3);for(let i=0;i<9;i++){const f=part(GS,stdM(0xff7a3a,.4,0,0xff4a10,.6),tree,Math.cos(i*2.2)*1.2,2.6+(i%3)*.5,Math.sin(i*2.2)*1.2,.12);fr.push(f);}tree.position.set(-5,0,-1.5);g.add(tree);
+  for(let i=0;i<14;i++){const c=C().setHSL(R(0,1),.8,.6);part(GS,stdM(c.getHex(),.5,0,c.getHex(),.5),g,-6+R(-2.4,2.4),.15,R(-1,2.6),.12);}
+  const mist=pts(90,{size:.5,color:0xff3a4a,op:0});g.add(mist);const mb=[];for(let i=0;i<90;i++)mb.push([R(-1.6,1.6),R(0,1),R(-1,1),R(.4,1)]);
+  const jv=figure({ghost:true,s:.8,col:0xcfe4ff});g.add(jv);const ju=jv.userData;const rg=[0,1,2].map(()=>ringFx(g,0xffe28a));
+  /* the council */
+  const dais=part(GC,stdM(0x3a2a50,.6,.3,0x120a28,.3),g,22,.15,0,3.6,.3,3.6);[0,1,2,3,4,5].forEach(i=>{const a=i/6*TAU;part(GC,stdM(0x5a4a70,.7),g,22+Math.cos(a)*5.4,2.4,Math.sin(a)*5.4-1,.35,4.8,.35);});
+  const SYM=[['lotus',0xffd86a],['conch',0x7ab8ff],['trident',0xeaf2ff],['shakti',0xff7ad0]].map((q,i)=>{const o=symbol(q[0],q[1]);o.scale.setScalar(.01);g.add(o);return o;});
+  const sl=plight(g,0xc89aff,0,12,V(22,4,0));const cj=figure({ghost:true,s:.42,col:0xcfe4ff});cj.position.set(22,1.2,0);cj.visible=false;g.add(cj);
+  const at=[0x8a5a2a,0x4a8aff,0xff5a2a,0xe8f0ff,0xb08aff].map(c=>{const o=orb(c,.1,8);g.add(o);return o;});const mind=orb(0x3a1a4a,.14,8);g.add(mind);
+  const wl=new T.BufferGeometry(),wa=new Float32Array(6*6);wl.setAttribute('position',new T.BufferAttribute(wa,3));const wln=new T.LineSegments(wl,new T.LineBasicMaterial({color:0xff7ad0,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));wln.frustumCulled=false;g.add(wln);
+  s.L('Aadi ghar — the true home',V(0,29,-8),.4,7.6,'sm');s.L('Pleasure',V(-5,4.8,-1.5),1.8,4.4,'sm');s.L('Sorrow of kaal',V(0,2.4,0),4.6,6.4,'sm');s.L('Satswarup meditation',V(-3.4,3.6,0),5.6,7.8,'sm');
+  s.L('Brahma · Vishnu · Mahadev · Shakti',V(22,6.4,0),15.6,21,'');s.L('5 atmas + the mind',V(22,3.4,0),21.4,27,'sm');
+  const P=V(),A=V(0,26,-8),Gd=V(-3.4,.2,0.2);
+  return t=>{
+   /* the jiva's two visits */
+   stand(jv);const cyc=t<8?[0,8]:[8,15],u=t<15?t-cyc[0]:0,sc=t<8?1:.87;
+   if(t<15){const d=sstep(0,2,u/sc),pl=win(u/sc,2,4.2,.3),al=sstep(4.2,5.4,u/sc),med=win(u/sc,5.4,7.4,.3),asc=sstep(5.8,7.8,u/sc);
+    P.set(0,0,0);if(asc>0)bez(Gd,V(-2,12,-4),A,asc,P);else bez(A,V(-1,14,-5),Gd,d,P);jv.position.copy(P);jv.visible=true;
+    if(pl>0){ju.shR.rotation.x=lerp(-.4,-2.0,Math.max(0,Math.sin(u*3)))*pl;ju.elR.rotation.x=-1.2*pl;}
+    if(al>.02&&med<.5){ju.body.rotation.x=-.2*al*(1-med);ju.shL.rotation.x=ju.shR.rotation.x=-1.4*al*(1-med);}
+    if(med>0&&asc<.05){ju.hipL.rotation.x=ju.hipR.rotation.x=-1.5*med;ju.knL.rotation.x=ju.knR.rotation.x=1.5*med;ju.body.position.y=-.62*.8*med;ju.shL.rotation.x=ju.shR.rotation.x=-.3*med;ju.elL.rotation.x=ju.elR.rotation.x=-1.0*med;}
+    rg.forEach((r,k)=>{const p=((t*.6+k/3)%1);r.position.set(-3.4,1.8,.2);r.scale.setScalar(.3+p*1.6);r.material.opacity=.6*med*(1-p);});
+    const ma=win(u/sc,3.8,6.6,.5);mist.material.opacity=.45*ma;const mp=mist.userData.pos;for(let i=0;i<90;i++){const q=mb[i];mp[i*3]=-1+q[0]+Math.sin(t+i)*.2;mp[i*3+1]=q[1]*2.4;mp[i*3+2]=q[2]+.4;}touch(mist);}
+   else{jv.visible=false;mist.material.opacity=0;rg.forEach(r=>r.material.opacity=0);}
+   fr.forEach((f,i)=>{const uu=(t<8?t:t-8)/sc;f.visible=!(t<15&&uu>2&&(uu-2)*4>i);});
+   /* the plan: symbols circle the dais */
+   const c0=sstep(15,16.6,t);SYM.forEach((o,i)=>{const a=t*.35+i/4*TAU;o.scale.setScalar(Math.max(.01,.9*c0));o.position.set(22+Math.cos(a)*2.9,2.6+Math.sin(t*1.2+i)*.12,Math.sin(a)*2.9);o.rotation.y=-a+Math.PI/2;});
+   sl.intensity=c0*1.6*(REV>=155?20:2);cj.visible=t>20.6;const jp=sstep(20.6,22,t);cj.scale.setScalar(Math.max(.01,.42*jp));cj.position.y=1.2+.12*Math.sin(t*2);stand(cj);cj.userData.hipL.rotation.x=cj.userData.hipR.rotation.x=0;
+   at.forEach((o,i)=>{const a=t*1.1+i/5*TAU;o.position.set(22+Math.cos(a)*.9,1.7+Math.sin(t*2+i)*.1,Math.sin(a)*.9);o.visible=jp>.02;setOrb(o,jp*(1+.3*Math.sin(t*4+i)));});
+   mind.position.set(22,2.7,0);mind.visible=jp>.02;setOrb(mind,jp*(1+.25*Math.sin(t*3)));
+   for(let i=0;i<5;i++){wa[i*6]=at[i].position.x;wa[i*6+1]=at[i].position.y;wa[i*6+2]=at[i].position.z;wa[i*6+3]=22;wa[i*6+4]=2.7;wa[i*6+5]=0;}wa[30]=22;wa[31]=2.7;wa[32]=0;wa[33]=22;wa[34]=1.7;wa[35]=0;wl.attributes.position.needsUpdate=true;wln.material.opacity=.5*jp;
+   pg.scale.setScalar(16+Math.sin(t*2)*.8);portal.rotation.z=t*.3;hz(t);
+  };}});
+
+/* 22b — WEB OF MAYA II: BRAHMA AND VISHNU */
+def({name:'Web of Maya II · Brahma and Vishnu',dur:30,mood:1,sky:[0x0a0620,0x2a1148,0x5a2a40],fog:[0x160a28,.01],stars:.8,lit:[.4,.22],
+ cam:[[0,-4,3.4,11,0,8,-4],[3.4,-3,2.6,9,0,5,-2],[7,-1,2,6.5,1,1.4,1],[10.8,6,2.4,7,10,1.8,0],[12.4,12,2.4,6.5,12,1.8,0],[13.6,17,2.4,7.5,18,2.4,0],[15,28,3.2,9,30,6,-4],[19.4,32,2.4,7,34,1.6,0],[24,34,2.6,7,34,1.8,0],[30,30,4,12,30,6,-2]],
+ caps:[[0,3.4,'Brahma created the four Vedas — Rugved, Samved, Atharvaved, Yajurved — to give the pleasures of maya.'],[3.4,7,'He sent 88,000 rishis into mrutyu lok to preach the pleasures of the Vedas.'],[7,10.8,'They taught jap, tap, sat, yagya and other rituals, as ways to gain pleasure.'],[10.8,15,'Mantras to fly, to walk on water, to grow four arms, to travel beneath the earth.'],[15,19.4,'Vishnu created riddhi-siddhi, and avatars equipped with arts and tricks.'],[19.4,24,'He began the system of trade and wealth, to give the jiva pleasure.'],[24,30,'Yet the jiva never let go of satswarup science: it meditated, and went back to its aadi ghar.']],
+ sfx:[[1,'shine'],[4,'boom'],[11.6,'pop'],[12.8,'pop'],[14,'pop'],[16.4,'shine'],[21,'pop'],[26,'shine']],
+ build(g,s){
+  keyLight(g,0xc89aff,.9,V(6,14,10),14).shadow.camera.far=100;const gnd=groundMesh(260,16,0x6a5a80);gnd.position.x=16;g.add(gnd);const hz=hazeFx(g,18,60,12,0x4a2a6a,.14,12);
+  /* Brahma: lotus, four Vedas, 88,000 rishis */
+  const lo=symbol('lotus',0xffd86a);lo.position.set(0,14,-6);lo.scale.setScalar(1.8);g.add(lo);const lg=glow(0xffd86a,14,.5);lg.position.set(0,14,-6);g.add(lg);
+  const VC=[0xff7a5a,0x7ab8ff,0x7affb0,0xffe27a],VN=['Rugved','Samved','Atharvaved','Yajurved'];
+  const bks=VC.map((c,i)=>{const b=new T.Group(),cv=stdM(c,.5,.3,c,.45);part(GB,cv,b,-.5,0,0,.95,1.3,.08);const R2=new T.Group();R2.position.set(.02,0,0);b.add(R2);part(GB,cv,R2,.5,0,0,.95,1.3,.08);part(GB,stdM(0xf0e8d0,.8,0,0x403828,.3),b,0,0,.0,1.8,1.2,.12);
+   b.position.set(-4.2+i*2.8,9+Math.sin(i*1.4)*.4,-5);b.scale.setScalar(.01);g.add(b);b.userData.R=R2;const gl=glow(c,5,0);gl.position.copy(b.position);g.add(gl);b.userData.gl=gl;s.L(VN[i],b.position,.8+i*.5,3.6,'sm');return b;});
+  const rx=[];for(let i=0;i<14;i++){const f=figure({human:true,s:.5,cloth:0xf0e8d0,skin:0xa07a58});f.visible=false;g.add(f);eyesOn(f);rx.push(f);part(GS,stdM(0xe8e8ec,.9),f.userData.head,0,-.14,.2,.14,.14,.08);}
+  const ls=[[-3.4,3.2,0xd85a3a],[-1.6,3.6,0x3a8ad8],[0,3.2,0xe8c83a],[1.6,3.6,0x7a4aa8],[3.4,3.2,0x4a9a6a]].map(q=>{const f=figure({human:true,s:.55,cloth:q[2],skin:0xb08060});f.position.set(q[0],0,q[1]);g.add(f);eyesOn(f);return f;});
+  const tc=figure({human:true,s:.6,cloth:0xf0e8d0,skin:0xa07a58});tc.position.set(0,0,1.2);tc.rotation.y=Math.PI;g.add(tc);eyesOn(tc);part(GS,stdM(0xe8e8ec,.9),tc.userData.head,0,-.14,.2,.14,.14,.08);
+  const fire=flameFx(1.4,[0xff5a1a,0xffa03a,0xffe08a]);fire.position.set(0,.5,2.6);g.add(fire);part(GC,stdM(0x3a2a20,.9),g,0,.18,2.6,.7,.3,.7);const fl=plight(g,0xff8a3a,0,10,V(0,1.4,2.4));
+  /* the siddhis */
+  const fy=figure({human:true,s:.6,cloth:0xe89a3a});fy.position.set(8,0,0);g.add(fy);eyesOn(fy);
+  const pond=new T.Mesh(new T.CircleGeometry(2.4,32),add(0x5ab0ff,.5));pond.rotation.x=-Math.PI/2;pond.position.set(12,.06,0);g.add(pond);const ww=figure({human:true,s:.6,cloth:0xe8e0cc});g.add(ww);eyesOn(ww);const rp=[0,1,2].map(()=>{const r=ringFx(g,0xbfe0ff);r.rotation.x=-Math.PI/2;return r;});
+  const fa=figure({human:true,s:.6,cloth:0xc83a6a});fa.position.set(17,0,0);fa.rotation.y=0;g.add(fa);eyesOn(fa);const fu=fa.userData;const ex=[-1,1].map(k=>{const sh=new T.Group();sh.position.set(k*.6,2.0,.05);fu.body.add(sh);part(GC,fu.mats.skin,sh,0,-.3,0,.085,.6,.085);const e=new T.Group();e.position.y=-.6;sh.add(e);part(GC,fu.mats.skin,e,0,-.28,0,.075,.56,.075);part(GS,fu.mats.skin,e,0,-.6,0,.1);return{sh,e,k};});
+  const hole=new T.Mesh(new T.CircleGeometry(1.1,24),new T.MeshBasicMaterial({color:0x000000,fog:false}));hole.rotation.x=-Math.PI/2;hole.position.set(22,.07,0);g.add(hole);const ug=figure({human:true,s:.6,cloth:0x4a8ab0});ug.position.set(22,0,0);g.add(ug);eyesOn(ug);const tun=glow(0xffe28a,5,0);tun.position.set(22,.3,0);g.add(tun);
+  s.L('88,000 rishis',V(0,7,-3),3.6,7,'');s.L('Jap · tap · sat · yagya',V(0,3.2,2),7.2,10.6,'sm');s.L('To fly',V(8,5.2,0),10.9,12.2,'sm');s.L('To walk on water',V(12,3.6,0),12.3,13.6,'sm');s.L('Four arms',V(17,3.6,0),13.7,15,'sm');
+  /* Vishnu: riddhi-siddhi, avatars, trade */
+  const cs=symbol('conch',0x7ab8ff);cs.position.set(32,13,-6);cs.scale.setScalar(1.8);g.add(cs);const cgl=glow(0x7ab8ff,14,.5);cgl.position.set(32,13,-6);g.add(cgl);
+  const gems=[0xff5a7a,0x7aff9a,0x7ab8ff,0xffe27a,0xe07aff].map((c,i)=>{const o=orb(c,.16,8);g.add(o);return o;});
+  const jg=figure({human:true,s:.62,cloth:0xd85a3a});jg.position.set(29,0,1.5);g.add(jg);eyesOn(jg);const jb=[0,1,2].map(i=>{const o=part(GS,stdM(0xffe27a,.4,.3,0xffa010,.6),g,0,0,0,.12);return o;});
+  const mg=figure({human:true,s:.62,cloth:0x3a2a6a});mg.position.set(33,0,1.5);g.add(mg);eyesOn(mg);const mf=glow(0xff7a3a,1.2,.0);g.add(mf);
+  const stalls=[-1,0,1].map(i=>{const st=new T.Group(),cl=[0xd8503a,0x3a7ad8,0xe8b83a][i+1];part(GB,stdM(0x6a4a28,.9,0,0,.1,{bumpMap:BARKB,bumpScale:2}),st,0,.5,0,2,.9,1);part(GB,stdM(cl,.8,0,cl,.15,{side:T.DoubleSide}),st,0,1.8,0,2.4,.08,1.4).rotation.x=.25;[-1,1].forEach(k=>part(GC,stdM(0x4a3020,.9),st,k*1.1,1,.55,.05,1.9,.05));for(let k=0;k<4;k++)part(GS,stdM(C().setHSL(k/4,.7,.55).getHex(),.5),st,-.7+k*.45,1.05,0,.16,.12,.16);st.position.set(36+i*3.4,0,-2.4);g.add(st);return st;});
+  const mer=[0,1,2].map(i=>{const f=figure({human:true,s:.6,cloth:[0x8a2a2a,0x2a6a4a,0x6a4a8a][i]});f.position.set(36+(i-1)*3.4,0,-1.4);f.rotation.y=Math.PI;g.add(f);eyesOn(f);return f;});
+  const cu=[0,1,2,3].map(i=>{const f=figure({human:true,s:.6,cloth:[0xd85a3a,0x3a8ad8,0xe8c83a,0x4a9a6a][i],skin:[0xb08060,0xa87a58,0xb98a68,0x9a7258][i]});g.add(f);eyesOn(f);return f;});
+  const cn=[];for(let i=0;i<24;i++){const c=part(GC,stdM(0xd8a830,.3,.9,0x7a4a08,.5),g,0,0,0,.14,.04,.14);c.visible=false;cn.push(c);}
+  const ch=part(GB,stdM(0x6a3a1a,.6,.3),g,41,.45,1.8,1.3,.8,.9);const chg=glow(0xffd860,3.6,0);chg.position.set(41,1.4,1.8);g.add(chg);
+  s.L('Riddhi-siddhi',V(32,7,-3),15.4,19,'sm');s.L('Avatars with arts and tricks',V(31,3.6,1.5),16.6,19.4,'sm');s.L('Trade and wealth',V(36,4.4,-2),19.6,24,'sm');
+  const jv=figure({ghost:true,s:.8,col:0xcfe4ff});g.add(jv);const ju=jv.userData;const rg=[0,1,2].map(()=>ringFx(g,0xffe28a));const th=curveTube([[34,26,-8],[34,14,-4],[34,5,0],[34,.3,3]],0xffe27a,.4,.04);g.add(th);
+  const P=V();
+  return t=>{
+   /* Brahma */
+   const bo=sstep(.6,1.6,t);bks.forEach((b,i)=>{const o=sstep(.4+i*.5,1.6+i*.5,t);b.scale.setScalar(Math.max(.01,1.4*o));b.rotation.y=Math.sin(t*.9+i)*.2;b.userData.R.rotation.y=-1.4*sstep(1.2+i*.4,2.6+i*.4,t);b.userData.gl.material.opacity=.5*o*win(t,0,6,1.5);b.position.y=9+Math.sin(i*1.4)*.4+Math.sin(t*1.3+i)*.15;});
+   lg.material.opacity=.5+.15*Math.sin(t*2);lo.rotation.y=t*.4;
+   rx.forEach((f,i)=>{const t0=3.6+i*.22,u=clamp((t-t0)/2.4);f.visible=t>t0&&t<15;stand(f);if(!f.visible)return;bez(V(0,13,-6),V(-2+(i%5)*1.1,6,-3),V(-5.5+i*.85,0,-1.6+(i%3)*.5),sstep(0,1,u),P);f.position.copy(P);f.rotation.y=u<1?Math.PI*.15:Math.PI*.2;if(u<1){f.userData.hipL.rotation.x=Math.sin(t*5+i)*.3;f.userData.hipR.rotation.x=-Math.sin(t*5+i)*.3;}});
+   const lt=win(t,7,10.8,.5);stand(tc);tc.userData.shR.rotation.x=-1.4*lt;tc.userData.jaw.rotation.x=lt*.3*Math.abs(Math.sin(t*8));tc.userData.head.rotation.y=Math.sin(t*1.3)*.3*lt;
+   ls.forEach((f,i)=>{stand(f);const u=f.userData;f.visible=t>5;const sw=win(t,7,10.8,.5);u.head.rotation.x=.12*sw*Math.sin(t*2+i);if(sw>.01){u.shL.rotation.x=-.4*sw;u.elL.rotation.x=-1.2*sw;u.shR.rotation.x=-.4*sw;u.elR.rotation.x=-1.2*sw;}});
+   const fa0=win(t,6.6,15,.8);flm2(fire,t,fa0);fl.intensity=fa0*1.5*(REV>=155?20:2);
+   /* siddhis */
+   stand(fy);const up=sstep(10.8,12.2,t);fy.position.y=up*2.4+.05*Math.sin(t*3)*up;const sf=up;fy.userData.hipL.rotation.x=fy.userData.hipR.rotation.x=-1.5*sf;fy.userData.knL.rotation.x=fy.userData.knR.rotation.x=1.5*sf;fy.userData.shL.rotation.x=fy.userData.shR.rotation.x=-.3*sf;fy.userData.elL.rotation.x=fy.userData.elR.rotation.x=-1.0*sf;fy.userData.body.position.y=-.2*sf;
+   stand(ww);const wu=clamp((t-12.2)/1.8);ww.position.set(lerp(9.6,14.4,wu),0,0);ww.rotation.y=Math.PI/2;if(t>12.2&&t<14)gait(ww,t,.7,.3);ww.visible=t>12;rp.forEach((r,i)=>{const p=((t*.8+i/3)%1);r.position.set(ww.position.x,.1,0);r.scale.setScalar(.2+p*.9);r.material.opacity=.6*win(t,12.2,14.2,.2)*(1-p);});
+   const fo=sstep(13.6,14.4,t);ex.forEach(e=>{e.sh.rotation.z=e.k*(.5+.4*Math.sin(t*5+e.k))*fo;e.sh.rotation.x=-.3;e.e.rotation.x=-.4;e.sh.visible=fo>.02;e.sh.scale.setScalar(Math.max(.01,fo));});stand(fa);fu.shL.rotation.z=-.4;fu.shR.rotation.z=.4;
+   const sink=sstep(14,15,t);ug.position.y=-1.6*sink;ug.visible=sink<.98;tun.material.opacity=.8*sink*(1-sstep(15,16,t)*0);hole.visible=t>13.6;
+   /* Vishnu */
+   const so=sstep(15,16.4,t);cs.scale.setScalar(1.8*Math.max(.01,so));cgl.material.opacity=.5*so;cs.rotation.y=t*.5;
+   gems.forEach((o,i)=>{const a=t*.9+i/5*TAU;o.position.set(32+Math.cos(a)*3,8+Math.sin(t*1.4+i)*.6,-3+Math.sin(a)*1.5);o.visible=so>.02;setOrb(o,so*(1+.2*Math.sin(t*5+i)));});
+   stand(jg);stand(mg);const av=win(t,16,19.6,.5);jg.userData.shL.rotation.x=-1.6*av;jg.userData.shR.rotation.x=-1.6*av;jb.forEach((b,i)=>{const a=t*5+i*2.1;b.position.set(29+Math.cos(a)*.5,2.1+Math.sin(a*1.2)*.5,1.5+Math.sin(a)*.2);b.visible=av>.05;});
+   mg.userData.shR.rotation.x=-1.5*av;mf.position.set(33.3,1.4,1.9);mf.material.opacity=av*(.6+.4*Math.sin(t*12));mf.scale.setScalar(1.2+.4*Math.sin(t*9));
+   const cm=win(t,19.4,24.4,.6);stalls.forEach((st,i)=>{st.scale.setScalar(Math.max(.01,sstep(19.4+i*.3,20.4+i*.3,t)));});
+   mer.forEach((f,i)=>{stand(f);const u=f.userData;f.visible=t>19.6;u.shR.rotation.x=-1.2*cm*(.5+.5*Math.sin(t*2+i));u.elR.rotation.x=-.4*cm;});
+   cu.forEach((f,i)=>{stand(f);const x=lerp(31,43,((t*.1+i*.25)%1));f.position.set(x,0,-.1+(i%2)*.6);f.rotation.y=Math.PI/2;f.visible=t>19.6;if(cm>.1)gait(f,t+i,.6,.3);});
+   cn.forEach((c,i)=>{const u=((t*.5+i/24)%1);c.visible=cm>.05;const a=i%3;c.position.set(lerp(36+(a-1)*3.4,41,u),1.2+Math.sin(u*Math.PI)*1.6,lerp(-1.6,1.8,u));c.rotation.x=t*5+i;});
+   chg.material.opacity=.6*cm;
+   /* the jiva still remembers satswarup */
+   const jm=t>24?t-24:0;jv.visible=t>24&&jm<5.6;stand(jv);if(jv.visible){const sit0=sstep(0,1.2,jm),asc=sstep(2.6,5.2,jm);bez(V(34,.3,3),V(33,14,0),V(34,26,-8),asc,P);jv.position.copy(P);ju.hipL.rotation.x=ju.hipR.rotation.x=-1.5*sit0*(1-asc);ju.knL.rotation.x=ju.knR.rotation.x=1.5*sit0*(1-asc);ju.body.position.y=-.5*sit0*(1-asc);ju.shL.rotation.x=ju.shR.rotation.x=-.3*sit0;ju.elL.rotation.x=ju.elR.rotation.x=-1.0*sit0;
+    rg.forEach((r,k)=>{const p=((t*.6+k/3)%1);r.position.set(34,1.8,3);r.scale.setScalar(.3+p*1.6);r.material.opacity=.6*win(jm,.4,2.8,.3)*(1-p);});}else rg.forEach(r=>r.material.opacity=0);
+   hz(t);
+  };}});
+function flm2(f,t,k){f.userData.s.forEach((sp,i)=>{sp.material.opacity=k*(.7+.3*Math.sin(t*9+i*2));sp.scale.setScalar(f.userData.size*(1-i*.28)*(1+.1*Math.sin(t*11+i))*Math.max(.01,k));});}
+
+/* 22c — WEB OF MAYA III: SHIV AND SHAKTI — SORROW WITHIN PLEASURE */
+const WV=[[0,10],[10,14.4],[14.4,19],[19,23],[23,27.4],[27.4,31.6],[31.6,35.6],[35.6,40],[40,45],[45,50],[50,55.5],[55.5,61]],WVX=i=>i*10;
+const WVC=[];WV.forEach((w,i)=>{const x=WVX(i);WVC.push([w[0]+.1,x-2,2.6,8.5,x,1.7,0],[w[1]-.6,x+1.6,2.6,7.6,x,1.7,0]);});
+function netMesh(w,d,n,col){const p=[];for(let i=0;i<=n;i++){const u=i/n;p.push(-w/2+u*w,0,-d/2,-w/2+u*w,0,d/2,-w/2,0,-d/2+u*d,w/2,0,-d/2+u*d);}const gm=new T.BufferGeometry();gm.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));const m=new T.LineSegments(gm,new T.LineBasicMaterial({color:col||0xff3a6a,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));m.frustumCulled=false;return m;}
+def({name:'Web of Maya III · Sorrow Within Pleasure',dur:61,mood:1,sky:[0x0a0620,0x2a1148,0x5a2a40],fog:[0x160a28,.009],stars:.8,lit:[.4,.22],cam:WVC,
+ caps:[[0,5.4,'Shiv and Shakti saw: pleasure alone will not trap the jiva; at the first sorrow it would run home. So they hid sorrow inside the pleasures.'],[5.6,10,'While the jiva enjoyed, they seeded diseases within the pleasures.'],[10.2,14.4,'Only a vaidya could cure them; so some became physicians, and some made medicines.'],[14.6,19,'Some became poets, singers and audience, and were lost in maya.'],[19.2,23,'Some became veers — tantrics who foretell the weather and solve people’s troubles.'],[23.2,27.4,'Ego, anger, hate, love and attachment filled the jiva; illusion, fraud and a thirst for everything were born.'],[27.6,31.6,'They made metal idols that ate the offerings by their power; seeing it, the jiva believed in idols.'],[31.8,35.6,'All this made the jiva hungry, so some took to farming.'],[35.8,40,'Snakes, scorpions and giant beasts were made; some jivas busied themselves protecting others.'],[40.2,45,'The six darshani — jogi, jangam, sevda, sannyasi, fakir, Brahman — taught tantra, mantra, yantra, and the pleasure in them.'],[45.2,50,'All day the jiva was busy; at night they taught it to sleep.'],[50.2,55.5,'Even the jiva who practised satswarup science at night was caught, instead of going home.'],[55.7,61,'Thus every jiva was trapped in mrutyu lok; it forgot satswarup science, and began to do good and bad deeds.']],
+ sfx:[[5.8,'thump'],[11.6,'pop'],[16.6,'pop'],[21,'boom'],[25,'pop'],[29.4,'boom'],[37,'thump'],[42,'shine'],[52.4,'boom'],[58,'boom']],
+ build(g,s){
+  keyLight(g,0xc89aff,.9,V(6,14,10),12);const gnd=groundMesh(300,20,0x6a5a80);gnd.position.x=58;g.add(gnd);const hz=hazeFx(g,22,130,12,0x4a2a6a,.14,12);
+  const wd=stdM(0x6a4a28,.9,0,0,.1,{bumpMap:BARKB,bumpScale:2}),mkc=C();
+  const hm=(x,z,cl,sc,rot,sk)=>{const f=figure({human:true,s:sc||.62,cloth:cl,skin:sk||0xb08060});f.position.set(x,0,z);f.rotation.y=rot||0;g.add(f);eyesOn(f);return f;};
+  const mist=(col,n,sz)=>{const p=pts(n,{size:sz||.4,color:col,op:0});g.add(p);const b=[];for(let i=0;i<n;i++)b.push([R(-1,1),R(0,1),R(-1,1),R(.4,1.2)]);return{p,upd:(t,cx,cy,cz,k,h)=>{const a=p.userData.pos;p.material.opacity=k;for(let i=0;i<n;i++){const q=b[i],u=(t*.3*q[3]+q[1])%1;a[i*3]=cx+q[0]*.8+Math.sin(t+i)*.15;a[i*3+1]=cy+u*(h||2);a[i*3+2]=cz+q[2]*.8;}touch(p);}};};
+  const table=(x,z)=>{part(GB,wd,g,x,1,z,2.8,.1,1.2);[-1,1].forEach(a=>[-1,1].forEach(b=>part(GB,wd,g,x+a*1.2,.5,z+b*.5,.08,1,.08)));};
+  const U=[];/* per-vignette update closures */
+  /* A: the feast turns sour */
+  {const x=0;table(x,0);const fd=[0xe8a838,0xd85a28,0x9ac848,0xe84a6a,0xf0e0a0,0xb86a2a].map((c,i)=>part(GS,stdM(c,.6,0,c,.2),g,x-1+i*.4,1.15,R(-.3,.3),.13,.09,.13));
+   const a1=hm(x-1.7,.2,0xd85a3a,.62,Math.PI/2),a2=hm(x+1.7,.2,0x3a8ad8,.62,-Math.PI/2),a3=hm(x,-1.3,0xe8c83a,.62,Math.PI);const m=mist(0x6aff4a,50,.5),jy=mist(0xffe28a,30,.25);
+   U.push((t,u)=>{[a1,a2,a3].forEach((f,i)=>{stand(f);const q=f.userData,e=1-sstep(5.4,6,u),n=Math.max(0,Math.sin(t*3+i*2));q.shR.rotation.x=lerp(-.4,-1.8,n)*e;q.elR.rotation.x=-1.0*e;q.head.rotation.x=.1*e*n;
+     if(i===0){const s2=sstep(5.6,6.6,u);q.body.rotation.x=.55*s2;q.shL.rotation.x=-1.2*s2;q.elL.rotation.x=-.6*s2;q.knL.rotation.x=.4*s2;q.mats.skin.emissive.copy(C(0x1a0408)).lerp(C(0x2a7a10),s2*.6);}else{const s2=sstep(6,7,u);q.hipL.rotation.x=-.3*s2;q.body.rotation.x=-.1*s2;q.shL.rotation.x=-1.0*s2;q.shR.rotation.x=-1.0*s2;}});
+    jy.upd(t,x,1.4,0,.8*win(u,0,5.8,.5),3);m.upd(t,x,1.3,0,.7*sstep(5.4,6.4,u)*(1-sstep(9,10,u)),2.6);if(u>5.5&&u<5.8)shake(.03);});}
+  /* B: physician and medicine makers */
+  {const x=10;const pt=hm(x-1.2,0,0xc8c0b0,.62,Math.PI/2),dc=hm(x+.2,0,0xf0f0f0,.64,-Math.PI/2,0xa87a58);sit(pt,-.62);const bn=part(GB,wd,g,x+2.6,.55,-.8,2.2,.1,.8);const mo=part(GC,stdM(0x6a6a70,.4,.7),g,x+2.2,.75,-.8,.28,.28,.28),ps=part(GC,stdM(0x8a6a3a,.7),g,x+2.2,1.1,-.8,.05,.7,.05);
+   [0,1,2,3].forEach(i=>part(GC,stdM(C().setHSL(i/4,.7,.5).getHex(),.2,.2,0x203040,.3,{transparent:true,opacity:.85}),g,x+1.4+i*.4,.88,-1.0,.1,.4,.1));const mk=hm(x+2.4,.0,0xd8b8a0,.58,-Math.PI/2-.6);const hl=mist(0x7aff9a,36,.22);
+   U.push((t,u)=>{stand(pt);sit(pt,-.62);pt.userData.shL.rotation.x=-.9*(1-sstep(2.4,3.4,u));pt.userData.elL.rotation.x=-.6;pt.userData.body.rotation.x=.3*(1-sstep(2.4,3.4,u));stand(dc);dc.userData.shR.rotation.x=-1.5;dc.userData.elR.rotation.x=-.3;dc.userData.head.rotation.x=.12;
+    ps.position.y=1.1+.12*Math.sin(t*8);ps.rotation.z=Math.sin(t*8)*.25;stand(mk);mk.userData.shR.rotation.x=-1.0+.3*Math.sin(t*8);mk.userData.elR.rotation.x=-.6;hl.upd(t,x-1.2,.6,0,.8*sstep(2.2,3,u),2);});}
+  /* C: poet, singer, audience */
+  {const x=20;part(GB,stdM(0x4a3040,.8),g,x,.25,-1.2,5.4,.5,2.2);const pe=hm(x-1.3,-1.2,0x6a3a8a,.62,0),sg=hm(x+1.3,-1.2,0xd83a5a,.62,0,0xa87a58);part(GB,stdM(0xf0e8d0,.8),g,x-.95,2.0,-.7,.3,.4,.03);
+   const au=[0,1,2,3,4,5].map(i=>{const f=hm(x-2.4+(i%3)*2.4,2.2+((i/3)|0)*1.3,[0xd85a3a,0x3a8ad8,0xe8c83a,0x4a9a6a,0x7a4aa8,0xe87a3a][i],.55,Math.PI);sit(f,-.55);return f;});const nt=mist(0xffd88a,40,.22);const lamps=[-2.4,2.4].map(k=>{const l=glow(0xffc070,3,.7);l.position.set(x+k,3.8,-2);g.add(l);return l;});
+   U.push((t,u)=>{stand(pe);pe.userData.shR.rotation.x=-1.6+Math.sin(t*2)*.4;pe.userData.shL.rotation.x=-.5;pe.userData.elL.rotation.x=-1.5;pe.userData.jaw.rotation.x=.25*Math.abs(Math.sin(t*6));pe.userData.head.rotation.y=Math.sin(t*1.2)*.3;
+    stand(sg);sg.userData.shL.rotation.x=-1.0;sg.userData.elL.rotation.x=-1.2;sg.userData.shR.rotation.x=-.6;sg.userData.jaw.rotation.x=.4*Math.abs(Math.sin(t*7+1));sg.userData.head.rotation.x=-.2;
+    au.forEach((f,i)=>{stand(f);sit(f,-.55);f.userData.body.rotation.z=Math.sin(t*2+i)*.08;f.userData.shL.rotation.x=-.4+Math.sin(t*5+i)*.3*(i%2);f.userData.elL.rotation.x=-1;});nt.upd(t,x+1.3,2.6,-1.2,.9,3);});}
+  /* D: the tantric veer */
+  {const x=30;const vr=hm(x,0,0x7a1a1a,.7,Math.PI,0x8a5a40);part(GS,stdM(0x120c0a,.9),vr.userData.head,0,.14,-.04,.34,.3,.3);arm(vr,'trident',.9);const vl=[-2.6,-1.6,2.2].map((k,i)=>{const f=hm(x+k,2.6,[0xd8c8a0,0xc8b090,0xb8d0c0][i],.55,Math.PI);return f;});
+   const cl=pts(60,{size:1.2,color:0x2a2030,op:.0,add:false});g.add(cl);const lg=glow(0xbfd0ff,6,0);lg.position.set(x,6.5,-2);g.add(lg);
+   U.push((t,u)=>{stand(vr);vr.userData.shL.rotation.x=-2.7*sstep(.6,1.4,u);vr.userData.elL.rotation.x=-.3;vr.userData.shR.rotation.x=-.4;vr.userData.head.rotation.x=-.35*sstep(.6,1.4,u);
+    vl.forEach((f,i)=>{stand(f);f.userData.shL.rotation.x=-1.1;f.userData.shR.rotation.x=-1.1;f.userData.elL.rotation.x=-1.7;f.userData.elR.rotation.x=-1.7;f.userData.body.rotation.x=.1*Math.sin(t*3+i);});
+    const k=win(u,.8,3.4,.4),a=cl.userData.pos;cl.material.opacity=.55*k*(1-sstep(2.6,3.6,u));for(let i=0;i<60;i++){a[i*3]=x+Math.sin(i*2.1)*2.8*(1-sstep(2.6,3.6,u)*.8);a[i*3+1]=5.6+Math.sin(i*1.3)*.6;a[i*3+2]=-1+Math.cos(i*1.7)*1.6;}touch(cl);lg.material.opacity=(Math.random()>.85?.9:.1)*k;});}
+  /* E: ego, anger, hate, love, attachment */
+  {const x=40,C5=[[0xffd24a,-2.6],[0xff3a2a,-1.3],[0x7a3aff,0],[0xff6aa8,1.3],[0xff9ac8,2.6]],fs=C5.map((q,i)=>hm(x+q[1],i%2?.6:0,[0xe8c83a,0xb82a2a,0x3a2a5a,0xd85a8a,0xe89aa8][i],.62,Math.PI));const ob=C5.map((q,i)=>{const o=orb(q[0],.2,8);o.position.set(x+q[1],3.2,i%2?.6:0);g.add(o);return o;});const ms=C5.map(q=>mist(q[0],26,.3));
+   const ch=new T.BufferGeometry(),ca=new Float32Array(6);ch.setAttribute('position',new T.BufferAttribute(ca,3));const cn=new T.LineSegments(ch,new T.LineBasicMaterial({color:0xff9ac8,transparent:true,opacity:.0,blending:T.AdditiveBlending}));cn.frustumCulled=false;g.add(cn);
+   ['Ego','Anger','Hate','Love','Attachment'].forEach((n,i)=>s.L(n,V(x+C5[i][1],4.1,i%2?.6:0),23.6+i*.5,27.2,'sm'));
+   U.push((t,u)=>{fs.forEach((f,i)=>{stand(f);const q=f.userData,k=sstep(.2+i*.4,1.2+i*.4,u);setOrb(ob[i],k*(1+.15*Math.sin(t*4+i)));ms[i].upd(t,x+C5[i][1],.8,i%2?.6:0,.5*k,2.6);
+     if(i===0){q.body.rotation.x=-.12*k;q.head.rotation.x=-.2*k;q.shL.rotation.z=-.3;q.shR.rotation.z=.3;}if(i===1){q.shL.rotation.x=-.5;q.elL.rotation.x=-1.6;q.shR.rotation.x=-.5;q.elR.rotation.x=-1.6;q.body.rotation.z=Math.sin(t*14)*.04*k;}
+     if(i===2){q.head.rotation.x=.3*k;q.body.rotation.x=.12*k;}if(i>=3){q.shL.rotation.x=-.9*k;q.elL.rotation.x=-.7*k;}});
+    ca[0]=x+C5[3][1];ca[1]=1.5;ca[2]=0;ca[3]=x+C5[4][1];ca[4]=1.5;ca[5]=.6;ch.attributes.position.needsUpdate=true;cn.material.opacity=.7*sstep(1.6,2.8,u);});}
+  /* F: the idol that eats the offerings */
+  {const x=50,br=stdM(0xb8802a,.3,.9,0x3a2008,.4,{bumpMap:SKINB,bumpScale:1.5});part(GB,stdM(0x5a4a40,.9,0,0,.1,{bumpMap:ROCKB,bumpScale:2}),g,x,.4,-1.4,2.2,.8,1.6);part(GS,br,g,x,1.4,-1.4,.55,.6,.45);part(GS,br,g,x,2.15,-1.4,.3,.34,.3);[-1,1].forEach(k=>part(GS,br,g,x+k*.6,1.35,-1.1,.2,.14,.4));
+   const id=glow(0xffc070,2.4,.0);id.position.set(x,2.1,-1.1);g.add(id);const dv=[-1.6,0,1.6].map((k,i)=>hm(x+k,1.6,[0xe8e0cc,0xd8a870,0xc8d0e0][i],.58,Math.PI));const off=[0,1,2].map(i=>part(GS,stdM([0xff7a3a,0xffd24a,0x9ac848][i],.5,0,0x401008,.3),g,x-.5+i*.5,.55,.4,.12));part(GB,wd,g,x,.4,.4,1.8,.1,.9);
+   U.push((t,u)=>{const k=sstep(1.2,2.4,u);off.forEach((o,i)=>{const w=clamp((u-.8-i*.5)/1.2);o.position.set(x-.5+i*.5,lerp(.55,1.6,Math.sin(w*Math.PI*.5))+0,lerp(.4,-1.2,w));o.visible=w<.98;});id.material.opacity=.9*win(u,1.4,4,.4)*(.7+.3*Math.sin(t*9));
+    dv.forEach((f,i)=>{stand(f);const q=f.userData,h=sstep(.6,1.6,u),aw=sstep(2.4,3.2,u);q.shL.rotation.x=q.shR.rotation.x=lerp(-1.3,-2.6,aw)*h;q.elL.rotation.x=q.elR.rotation.x=-.3*h;q.hipL.rotation.x=q.hipR.rotation.x=-.7*(1-aw*.6);q.knL.rotation.x=q.knR.rotation.x=1.2*(1-aw*.6);q.body.position.y=-.35*(1-aw*.6);});});}
+  /* G: farming */
+  {const x=60,pl=[];for(let i=0;i<10;i++){const p=plantFx();p.position.set(x-3+i*.6,.05,-2.2);p.scale.setScalar(.5);g.add(p);pl.push(p);}for(let i=0;i<4;i++)part(GB,stdM(0x3a2418,.95),g,x,.03,.6-i*.7,8,.04,.3).castShadow=false;
+   const bl=[0,1].map(i=>{const b=beast({col:0xd8d0c0,len:1,h:.9,hump:true,dewlap:true,horns:true,hair:0x3a2a1a});b.position.set(x-2.4,0,.4-i*.9);b.rotation.y=Math.PI/2;g.add(b);return b;});const fr=hm(x-5.6,-.2,0xc8b078,.62,Math.PI/2,0xa07a58);part(GC,wd,g,x-4,.5,-.2,.04,1.3,.04).rotation.z=1.0;
+   U.push((t,u)=>{const dx=sstep(0,4,u)*5;bl.forEach((b,i)=>{b.position.x=x-5.4+dx+.6;beastGait(b,t,.6,.3);});fr.position.x=x-7.6+dx+.6;stand(fr);gait(fr,t,.6,.3);fr.userData.shL.rotation.x=-.9;fr.userData.shR.rotation.x=-.9;pl.forEach((p,i)=>growPlant(p,sstep(1+i*.2,3.8+i*.1,u)));});}
+  /* H: snakes, scorpions and giant beasts, with guards */
+  {const x=70,sn=[];for(let j=0;j<12;j++)sn.push(part(GS,stdM(0x4a5a2a,.6,0,0x101a04,.3,{bumpMap:SKINB,bumpScale:2}),g,0,.08,0,.09,.07,.1));const sp=stdM(0x2a1a10,.5,0,0x401008,.3),sc=new T.Group();part(GS,sp,sc,0,.14,0,.28,.14,.4);[-1,1].forEach(k=>{part(GS,sp,sc,k*.34,.14,.4,.1,.08,.26);});for(let i=0;i<5;i++)part(GS,sp,sc,0,.3+i*.12,-.4-i*.04,.09,.09,.12);sc.position.set(x+1.2,0,1.5);g.add(sc);
+   const bs=beast({col:0x3a4a3a,len:2.6,h:2.2,horns:true,hair:0x1a2a1a});bs.position.set(x-5,0,-2.4);bs.rotation.y=Math.PI/2;g.add(bs);const gd=[0,1,2].map(i=>{const f=hm(x-1.4+i*.5,.9-i*1.0,0xb87a3a,.62,-Math.PI/2);arm(f,'spear',.9);return f;});const vlg=[0,1].map(i=>hm(x+2.4+i*.9,1+i*.4,[0x6a8ab0,0xb0708a][i],.5,-Math.PI/2));
+   U.push((t,u)=>{const hu=u*.5;sn.forEach((q,j)=>{q.position.set(x-1-j*.18+Math.sin(t*3-j*.6)*.05,.08,-1.4+Math.sin(t*2.4-j*.5)*.3);});sc.rotation.y=Math.sin(t*.8)*.3;sc.children[sc.children.length-1].position.y=.7+Math.sin(t*3)*.05;
+    bs.position.x=x-6+u*1.2;beastGait(bs,t,.4,.35);bs.userData.hd.rotation.x=.3+Math.sin(t*1.4)*.1;gd.forEach((f,i)=>{stand(f);f.userData.shR.rotation.x=-1.3-Math.sin(t*3+i)*.3;f.userData.elR.rotation.x=-.4;f.userData.hipL.rotation.x=-.2;});vlg.forEach((f,i)=>{stand(f);f.userData.shL.rotation.x=-1;f.userData.shR.rotation.x=-1;f.userData.elL.rotation.x=-1.6;f.userData.elR.rotation.x=-1.6;});});}
+  /* I: the six darshani */
+  {const x=80,D6=[[0xe87a2a,'Jogi'],[0xd8d0a0,'Jangam'],[0xf0f0f0,'Sevda'],[0xc84a1a,'Sannyasi'],[0x2a7a4a,'Fakir'],[0xfff0d0,'Brahman']],ds=D6.map((q,i)=>hm(x-3.75+i*1.5,0,q[0],.64,Math.PI,[0xa07a58,0xb08060,0xa87a58,0x9a7258,0xb98a68,0xc09070][i]));
+   const yn=D6.map((q,i)=>{const r=ringMesh(.7,q[0],.8,.04);r.position.set(x-3.75+i*1.5,3.6,0);g.add(r);const st=ringMesh(.4,q[0],.6,.03);r.add(st);st.rotation.z=1;D6[i][2]=r;s.L(q[1],V(x-3.75+i*1.5,4.5,0),40.4+i*.15,44.8,'sm');return r;});const wc=[0,1,2].map(i=>{const f=hm(x-2+i*2,3,[0xd85a3a,0x3a8ad8,0xe8c83a][i],.5,Math.PI);return f;});
+   U.push((t,u)=>{ds.forEach((f,i)=>{stand(f);const q=f.userData,k=sstep(.2+i*.2,1,u);q.shR.rotation.x=-1.5*k+Math.sin(t*3+i)*.15;q.elR.rotation.x=-.5*k;q.shL.rotation.x=-.5*k;q.elL.rotation.x=-1.3*k;q.jaw.rotation.x=.2*Math.abs(Math.sin(t*5+i));yn[i].rotation.z=t*(i%2?-.8:.8);yn[i].material.opacity=.8*k;yn[i].children[0].rotation.z=-t*1.4;});wc.forEach((f,i)=>{stand(f);f.userData.shL.rotation.x=-1.1;f.userData.shR.rotation.x=-1.1;f.userData.elL.rotation.x=-1.7;f.userData.elR.rotation.x=-1.7;});});}
+  /* J: all day busy, at night asleep */
+  {const x=90,sn=glow(0xffc070,4,0),mn=glow(0xcfe0ff,2.4,0);g.add(sn,mn);const bz=[0,1,2,3].map(i=>hm(x-3+i*2,0,[0xd85a3a,0x3a8ad8,0xe8c83a,0x4a9a6a][i],.6,Math.PI/2));const zz=[0,1,2,3].map(i=>{const q=glow(0xcfe0ff,.5,0);g.add(q);return q;});
+   U.push((t,u)=>{const day=1-sstep(2,2.8,u);sn.position.set(x-6+u*2.4,5-Math.pow(u/5-.3,2)*8*0+Math.sin(u*.9)*2.4,-4);sn.material.opacity=.9*day;mn.position.set(x+5-u*1.2,5,-4);mn.material.opacity=sstep(2,3,u);
+    bz.forEach((f,i)=>{stand(f);f.rotation.set(0,Math.PI/2,0);const lie=sstep(2.4+i*.2,3.4+i*.2,u);if(lie<.05){f.position.set(x-3+i*2+Math.sin(t*1.2+i)*1.4,0,Math.sin(t+i)*.6);f.rotation.y=Math.cos(t*1.2+i)>0?Math.PI/2:-Math.PI/2;gait(f,t+i,1,.5*day);}else{f.position.set(x-3+i*2,.28*lie,0);f.rotation.x=-Math.PI/2*lie;f.rotation.y=0;f.rotation.z=0;}
+     zz[i].position.set(x-3+i*2+.6,1+((t*.6+i*.3)%1)*1.4,0);zz[i].material.opacity=.8*lie*(1-((t*.6+i*.3)%1));});});}
+  /* K: the night practitioner is caught */
+  {const x=100,mt=hm(x,0,0xf0e8d0,.64,0),nt=netMesh(6,6,10,0xff3a6a);nt.position.set(x,9,0);g.add(nt);const gh=figure({ghost:true,s:.64,col:0xcfe4ff});gh.position.set(x,.8,0);g.add(gh);const rg=[0,1,2].map(()=>ringFx(g,0xffe28a));const mn=glow(0xcfe0ff,3,.8);mn.position.set(x-4,7,-4);g.add(mn);
+   U.push((t,u)=>{stand(mt);sit(mt,-.62);const q=mt.userData;q.shL.rotation.x=q.shR.rotation.x=-.3;q.elL.rotation.x=q.elR.rotation.x=-1.0;const med=win(u,0,5,.3);rg.forEach((r,k)=>{const p=((t*.6+k/3)%1);r.position.set(x,1.8,.2);r.scale.setScalar(.3+p*1.6);r.material.opacity=.6*med*(1-p);});
+    stand(gh);const up=sstep(1.2,2.8,u),dn=sstep(3.4,4.4,u);gh.visible=u>1.2&&u<5.4;gh.position.set(x,.8+up*(5.2-4.6*dn),0);gh.scale.setScalar(.64);gh.userData.mats.skin.color.copy(C(0xcfe4ff)).lerp(C(0xff6a8a),dn);gh.userData.mats.skin.emissive.copy(gh.userData.mats.skin.color);
+    nt.position.y=lerp(11,3.2,sstep(2.8,4.4,u));nt.material.opacity=.7*sstep(2.4,3.2,u);});}
+  /* L: every jiva is trapped under the web */
+  {const x=110,nt=netMesh(14,8,18,0xff3a6a);nt.position.set(x,5,0);g.add(nt);const th=curveTube([[x,30,-8],[x,18,-5],[x,9,-2],[x,5.4,0]],0xffe27a,.4,.04);g.add(th);const tr=[0,1,2,3,4,5].map(i=>{const f=hm(x-5+i*2,(i%2)*1.2-.4,[0xd85a3a,0x3a8ad8,0xe8c83a,0x4a9a6a,0x7a4aa8,0xe87a3a][i],.62,Math.PI);return f;});const th2=glow(0xffe27a,2,.6);th2.position.set(x,5.4,0);g.add(th2);
+   U.push((t,u)=>{nt.position.y=lerp(10,3.4,sstep(0,3.4,u));nt.material.opacity=.75*sstep(0,2,u);th.material.opacity=.4*(1-sstep(2,5,u));th2.material.opacity=.6*(1-sstep(2,5,u));tr.forEach((f,i)=>{stand(f);const q=f.userData,k=sstep(2,4.6,u);q.head.rotation.x=.3*k;q.body.rotation.x=.1*k;q.shL.rotation.x=-.3*k;q.shR.rotation.x=-.3*k;q.shL.rotation.z=-.1;q.shR.rotation.z=.1;});});}
+  s.L('Disease hidden in pleasure',V(0,3.6,0),6,10,'sm');s.L('Vaidya',V(10,3.8,0),10.4,14.2,'sm');s.L('Poet · singer · audience',V(20,4,-1),14.8,18.8,'sm');s.L('Veer — tantric',V(30,4.4,0),19.4,23,'sm');s.L('Metal idols eat the offerings',V(50,3.6,-1.4),28,31.4,'sm');s.L('Farming',V(60,3.4,0),32,35.4,'sm');s.L('Beasts and the protectors',V(70,3.4,0),36,39.8,'sm');s.L('Sleep',V(90,3.4,0),45.6,49.8,'sm');s.L('Caught at night',V(100,4,0),51,55,'sm');s.L('Trapped in mrutyu lok',V(110,6.4,0),56,61,'');
+  return t=>{let k=-1;for(let i=0;i<WV.length;i++)if(t>=WV[i][0]-.5&&t<WV[i][1]+.8)k=i;
+   if(t>56)stat('Trapped in the web of maya');else stat('');
+   U.forEach((fn,i)=>{const w=WV[i],u=t-w[0];if(Math.abs(i-k)<=1||(t>=w[0]-1&&t<=w[1]+1))fn(t,clamp(u,0,w[1]-w[0]+1));});hz(t);
+  };}});
+
+/* 22d — WEB OF MAYA IV: KARMA OF THE THREE GUNAS */
+def({name:'Web of Maya IV · Karma of the Three Gunas',dur:26,mood:1,sky:[0x0a0620,0x2a1148,0x5a2a40],fog:[0x160a28,.01],stars:.8,lit:[.4,.22],
+ cam:[[0,-2,2.6,8,0,1.6,0],[4.6,2,2.4,6.4,0,1.5,0],[5.6,8,2.6,8,10,1.6,0],[9.4,12,2.4,6.4,10,1.5,0],[10.4,18,2.6,8,20,1.6,0],[14,22,2.4,6.4,20,1.5,0],[14.8,14,6,22,10,3,0],[20,10,7,26,10,4,0],[26,10,9,32,10,8,-2]],
+ caps:[[0,5,'Acting through triguni maya means acting by the nature of Rajoguna, Satoguna or Tamoguna. This is karma.'],[5.6,9.6,'Action by the nature of Rajoguna — for example, giving birth.'],[10.4,14.2,'Action by the nature of Satoguna — for example, nurturing.'],[14.8,20,'Action by the nature of Tamoguna — anger, quarrelling and the like.'],[20.4,26,'Bound by the five atmas and the mind, the jiva keeps doing good and bad deeds in the human body.']],
+ sfx:[[6.4,'pop'],[10.8,'shine'],[16.2,'boom'],[21,'boom']],
+ build(g,s){
+  keyLight(g,0xc89aff,.9,V(6,14,10),14).shadow.camera.far=100;const gnd=groundMesh(240,16,0x6a5a80);gnd.position.x=10;g.add(gnd);const hz=hazeFx(g,16,50,12,0x4a2a6a,.14,12);
+  const wd=stdM(0x6a4a28,.9,0,0,.1,{bumpMap:BARKB,bumpScale:2}),GC3=[0xff5a4a,0xf2f2ff,0x5a6aff];
+  const hm=(x,z,cl,sc,rot,sk)=>{const f=figure({human:true,s:sc||.62,cloth:cl,skin:sk||0xb08060});f.position.set(x,0,z);f.rotation.y=rot||0;g.add(f);eyesOn(f);return f;};
+  const gun=GC3.map((c,i)=>{const o=orb(c,.5,8);o.position.set(i*10,6,-2);g.add(o);const ring=ringMesh(1.1,c,.6,.04);ring.position.copy(o.position);g.add(ring);return{o,ring};});
+  ['Rajo','Sato','Tamo'].forEach((n,i)=>s.L(n,V(i*10,7.4,-2),5.8+i*4.6,9.6+i*4.6,'sm'));
+  /* Rajo: birth */
+  const mo=hm(-1,0,0xc83a62,.62,Math.PI/2,0xa87a58),fa=hm(1.4,.8,0x3a8ad8,.62,-Math.PI/2);sit(mo,-.62);const bd=part(GB,stdM(0xe8d8c0,.9),g,-.4,.2,0,1.8,.3,1.1);const bb=hm(-.2,0,0xf0e0c0,.2,0,0xc89070);bb.visible=false;const bg=glow(0xffb07a,3,0);bg.position.set(-.2,.6,0);g.add(bg);
+  /* Sato: nurture */
+  const m2=hm(10,0,0x4a8a6a,.62,Math.PI);sit(m2,-.62);const c2=hm(10,1.0,0xe8c83a,.34,Math.PI,0xc89070);sit(c2,-.34);const bowl=part(GS,stdM(0xd8d0c0,.4,.2),g,10,.9,.5,.2,.1,.2);
+  const fm=hm(12.4,.6,0xe0d8c0,.62,-Math.PI/2);const pl=[0,1,2].map(i=>{const p=plantFx();p.position.set(13.8+i*.4,.05,-.4+i*.4);g.add(p);return p;});const wc=part(GC,stdM(0x6a6a70,.4,.7),fm.userData.handR,0,-.1,.1,.18,.24,.18);const wp=pts(24,{size:.07,color:0x9ad0ff,op:.8});g.add(wp);
+  /* Tamo: anger */
+  const q1=hm(19,0,0xb82a2a,.64,Math.PI/2,0xa07258),q2=hm(21,0,0x2a2a5a,.64,-Math.PI/2,0xb08060);const rm=pts(70,{size:.5,color:0xff2a1a,op:0});g.add(rm);const rb=[];for(let i=0;i<70;i++)rb.push([R(-1.6,1.6),R(0,1),R(-1,1),R(.4,1.2)]);const fl=glow(0xff4a2a,3,0);fl.position.set(20,2,0);g.add(fl);
+  /* the web closes */
+  const nets=GC3.map((c,i)=>{const n=netMesh(8,6,12,c);n.position.set(i*10,7,0);g.add(n);return n;});const strand=GC3.map((c,i)=>{const p=pts(30,{size:.12,color:c,op:0});g.add(p);return p;});
+  const tj=figure({ghost:true,s:.7,col:0xcfe4ff});tj.position.set(10,0,3.4);g.add(tj);const tu=tj.userData;const at=[0x8a5a2a,0x4a8aff,0xff5a2a,0xe8f0ff,0xb08aff,0x3a1a4a].map(c=>{const o=orb(c,.09,8);g.add(o);return o;});
+  s.L('Five atmas + mind bind the jiva',V(10,3.8,3.4),20.8,26,'sm');
+  const P=V();
+  return t=>{
+   gun.forEach((q,i)=>{const k=sstep(.3+i*.2,1.5+i*.2,t)*(.7+.3*win(t,5.6+i*4.6,9.6+i*4.6,.5)+.0);setOrb(q.o,k*(1+.15*Math.sin(t*3+i)));q.ring.rotation.z=t*(i%2?-.6:.6);q.ring.rotation.x=t*.2;});
+   /* birth */
+   stand(mo);sit(mo,-.62);const bu=sstep(5.8,7.6,t);bb.visible=bu>.02;bb.scale.setScalar(Math.max(.01,.2*bu));bb.position.set(-.2,.28+.06*Math.sin(t*3)*bu,0);bg.material.opacity=.8*win(t,5.8,9,.6);
+   mo.userData.shL.rotation.x=-.7*bu;mo.userData.elL.rotation.x=-1.0*bu;mo.userData.head.rotation.x=.3*bu;stand(fa);fa.userData.shR.rotation.x=-1.2*bu;fa.userData.elR.rotation.x=-1.2*bu;fa.userData.head.rotation.x=.2*bu;
+   /* nurture */
+   stand(m2);sit(m2,-.62);const nu=win(t,10.4,14.2,.5);m2.userData.shR.rotation.x=lerp(-.5,-1.4,Math.max(0,Math.sin(t*3)))*nu;m2.userData.elR.rotation.x=-1.0*nu;m2.userData.head.rotation.x=.3*nu;stand(c2);sit(c2,-.34);c2.userData.jaw.rotation.x=.15*Math.abs(Math.sin(t*5))*nu;
+   stand(fm);fm.userData.shR.rotation.x=-1.0*nu;fm.userData.elR.rotation.x=-.4;fm.userData.body.rotation.x=.25*nu;wc.rotation.z=-.8*nu;const wpp=wp.userData.pos;wp.material.opacity=.8*nu;for(let i=0;i<24;i++){const u=((t*1.4+i/24)%1);wpp[i*3]=lerp(13.2,13.9,u);wpp[i*3+1]=lerp(1.5,.2,u*u);wpp[i*3+2]=lerp(.8,.2,u);}touch(wp);pl.forEach((p,i)=>growPlant(p,sstep(10.6+i*.4,14,t)));
+   /* anger */
+   stand(q1);stand(q2);const an=win(t,14.8,20,.5);q1.userData.shR.rotation.x=lerp(-.6,-1.8,Math.max(0,Math.sin(t*7)))*an;q2.userData.shL.rotation.x=lerp(-.6,-1.8,Math.max(0,Math.sin(t*7+2)))*an;q1.userData.elR.rotation.x=-.8*an;q2.userData.elL.rotation.x=-.8*an;q1.userData.jaw.rotation.x=.4*an*Math.abs(Math.sin(t*9));q2.userData.jaw.rotation.x=.4*an*Math.abs(Math.sin(t*9+1));q1.userData.head.rotation.x=-.2*an;q2.userData.head.rotation.x=-.2*an;
+   rm.material.opacity=.5*an;const rp=rm.userData.pos;for(let i=0;i<70;i++){const q=rb[i],u=(t*.4*q[3]+q[1])%1;rp[i*3]=20+q[0]*1.1;rp[i*3+1]=.6+u*3;rp[i*3+2]=q[2];}touch(rm);fl.material.opacity=.5*an*(.5+.5*Math.sin(t*12));
+   /* the nets close over all three */
+   const nw=sstep(14.8,20.4,t);nets.forEach((n,i)=>{n.position.y=lerp(9,3.6,nw);n.material.opacity=.6*sstep(14.8,16,t);});
+   strand.forEach((p,i)=>{const a=p.userData.pos;p.material.opacity=.9*sstep(16,19,t);for(let k=0;k<30;k++){const u=((t*.3+k/30)%1);a[k*3]=lerp(i*10,10,u*.9);a[k*3+1]=lerp(6,2.2,u)+Math.sin(u*9)*.2;a[k*3+2]=lerp(-2,3.4,u);}touch(p);});
+   tj.visible=t>19;const jp=sstep(19,21,t);tj.scale.setScalar(Math.max(.01,.7*jp));stand(tj);tu.head.rotation.x=.25*jp;tu.shL.rotation.x=tu.shR.rotation.x=-.3*jp;
+   at.forEach((o,i)=>{const a=t*1.2+i/6*TAU;o.position.set(10+Math.cos(a)*1.1,1.5+Math.sin(t*2+i)*.1,3.4+Math.sin(a)*1.1);o.visible=jp>.02;setOrb(o,jp);});
+   hz(t);
+  };}});
 
 /* 23 — EPILOGUE */
 def({name:'Satswarup',dur:10,mood:2,sky:[0x1a1650,0x8a5a9a,0xffc87a],fog:[0x3a2a50,.004],stars:.6,
@@ -1907,13 +2650,13 @@ let SPEED=.8,TT=0,playing=false,cur=-1,prevLT=0,seeked=true,capTxt='',cardTxt=''
 let uYaw=0,uPitch=0,uZoom=1,dragging=false,lx=0,ly=0;
 
 /* chapter drawer + ticks */
-const chapEls=scenes.map((o,i)=>{const d=document.createElement('div');d.className='ch';d.innerHTML='<b>'+(i+1)+'</b>'+o.name;d.onclick=()=>{seek(starts[i]);listEl.classList.remove('open');};listEl.appendChild(d);
+const chapEls=scenes.map((o,i)=>{const d=document.createElement('div');d.className='ch';d.innerHTML='<b>'+(i+1)+'</b><span></span>';d.lastChild.textContent=trS(o.name);d.onclick=()=>{seek(starts[i]);listEl.classList.remove('open');};listEl.appendChild(d);
   const tk=document.createElement('i');tk.style.left=(starts[i]/total*100)+'%';trackEl.appendChild(tk);return d;});
 
 function sceneAt(t){let i=scenes.length-1;while(i>0&&t<starts[i])i--;return i;}
 function seek(t){TT=clamp(t,0,total-.001);seeked=true;endEl.style.display='none';}
 function setScene(i){if(cur>=0){scenes[cur].g.visible=false;scenes[cur].labs.forEach(l=>{l.el.style.opacity=0;});chapEls[cur].classList.remove('on');}
-  cur=i;const s=scenes[i];s.g.visible=true;scene.fog.color.set(s.fog[0]);scene.fog.density=s.fog[1];chapEl.textContent=(i+1)+' / '+scenes.length+'  ·  '+s.name;chapEls[i].classList.add('on');AU.setMood(s.mood);hemi.intensity=.9*LK*(s.lit?s.lit[0]:1);sun.intensity=1.1*LK*(s.lit?s.lit[1]:1);}
+  cur=i;const s=scenes[i];s.g.visible=true;scene.fog.color.set(s.fog[0]);scene.fog.density=s.fog[1];chapEl.textContent=(i+1)+' / '+scenes.length+'  ·  '+trS(s.name);chapEls[i].classList.add('on');AU.setMood(s.mood);hemi.intensity=.9*LK*(s.lit?s.lit[0]:1);sun.intensity=1.1*LK*(s.lit?s.lit[1]:1);}
 
 const tmpV=V(),look=V(),wp=V(),sph=new T.Spherical();
 let PF=1;
@@ -1944,14 +2687,14 @@ function tick(dt){
   seeked=false;
   skyU.cT.value.set(s.sky[0]);skyU.cM.value.set(s.sky[1]);skyU.cB.value.set(s.sky[2]);skyU.uT.value=TT;if(s.skyFn)s.skyFn(lt,skyU);
   starMat.opacity=.9*(typeof s.stars==='function'?s.stars(lt):s.stars);
-  STAT='';SHAKE=0;s.upd(lt,dt);if(STAT!==statShown){statShown=STAT;statEl.textContent=STAT;statEl.style.opacity=STAT?1:0;}
+  STAT='';SHAKE=0;s.upd(lt,dt);if(STAT!==statShown){statShown=STAT;statEl.textContent=trS(STAT);statEl.style.opacity=STAT?1:0;}
   place(s,lt,dt);sky.position.copy(camera.position);stars.position.copy(camera.position);
   if(s.sfx&&playing&&lt>prevLT&&lt-prevLT<.5)for(const e of s.sfx)if(e[0]>prevLT&&e[0]<=lt)AU.fx(e[1]);
   prevLT=lt;
   let ct='',co=0;for(const c of s.caps)if(lt>=c[0]&&lt<c[1]){ct=c[2];co=clamp(Math.min(lt-c[0],c[1]-lt)/.5);break;}
-  if(ct!==capTxt){capTxt=ct;capEl.textContent=ct;}capEl.style.opacity=co;
+  if(ct!==capTxt){capTxt=ct;capEl.textContent=trS(ct);}capEl.style.opacity=co;
   let cd='',cdo=0;if(s.card&&lt>=s.card[0]&&lt<s.card[1]){cd=s.card[2]+'|'+s.card[3];cdo=clamp(Math.min(lt-s.card[0],s.card[1]-lt)/.9);}
-  if(cd!==cardTxt){cardTxt=cd;const q=cd.split('|');cardEl.innerHTML=cd?'<h1></h1><h2></h2>':'';if(cd){cardEl.firstChild.textContent=q[0];cardEl.lastChild.textContent=q[1];}}cardEl.style.opacity=cdo;
+  if(cd!==cardTxt){cardTxt=cd;const q=cd.split('|');cardEl.innerHTML=cd?'<h1></h1><h2></h2>':'';if(cd){cardEl.firstChild.textContent=trS(q[0]);cardEl.lastChild.textContent=trS(q[1]);}}cardEl.style.opacity=cdo;
   fadeEl.style.opacity=Math.max(1-sstep(0,.7,lt),sstep(s.dur-.7,s.dur,lt));
   renderer.render(scene,camera);updLabels(s,lt);
   fillEl.style.width=(TT/total*100)+'%';timeEl.textContent=fmt(TT)+' / '+fmt(total);}
@@ -1971,7 +2714,7 @@ let scrub=false;const scrubTo=e=>{const r=trackEl.getBoundingClientRect();seek(c
 trackEl.addEventListener('pointerdown',e=>{scrub=true;scrubTo(e);});window.addEventListener('pointermove',e=>{if(scrub)scrubTo(e);});window.addEventListener('pointerup',()=>{scrub=false;});
 const toggle=()=>{if(!startEl.style.display||startEl.style.display!=='none')return;if(TT>=total-.01)seek(0);playing=!playing;playBtn.textContent=playing?'❚❚':'▶';endEl.style.display='none';if(playing&&AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();};
 playBtn.onclick=toggle;
-muteBtn.onclick=()=>{AU.muted=!AU.muted;muteBtn.textContent=AU.muted?'🔇':'🔊';if(AU.ctx)AU.master.gain.setTargetAtTime(AU.muted?0:.85,AU.ctx.currentTime,.2);};
+muteBtn.onclick=()=>{AU.muted=!AU.muted;muteBtn.textContent=AU.muted?'🔇':'🔊';if(!AU.muted){audioInit();if(AU.ctx&&AU.ctx.resume)AU.ctx.resume();}if(AU.ctx)AU.master.gain.setTargetAtTime(AU.muted?0:.85,AU.ctx.currentTime,.2);};
 const spb=$('speed'),SPD=[.6,.8,1];spb.onclick=()=>{SPEED=SPD[(SPD.indexOf(SPEED)+1)%SPD.length];spb.textContent=SPEED+'×';};
 $('chapbtn').onclick=()=>listEl.classList.toggle('open');
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
@@ -1980,7 +2723,18 @@ window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();to
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',()=>setTimeout(fit,250));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){playing=false;playBtn.textContent='▶';if(AU.ctx&&AU.ctx.suspend)AU.ctx.suspend();}});
 if(!document.documentElement.requestFullscreen)$('full').style.display='none';
-if(COARSE)$('hint').textContent='drag · orbit  |  pinch · zoom';
+const HINT_EN=COARSE?'drag · orbit  |  pinch · zoom':'drag · orbit \u00a0|\u00a0 scroll · zoom \u00a0|\u00a0 space · pause',HINT_HI=COARSE?'खींचें · घुमाएँ  |  पिंच · ज़ूम':'खींचें · घुमाएँ \u00a0|\u00a0 स्क्रॉल · ज़ूम \u00a0|\u00a0 स्पेस · रोकें';
+const UIT=[['go','Begin','शुरू करें'],['quiet','Begin without sound','बिना आवाज़ के शुरू करें'],['replay','Replay','फिर से देखें'],['endt','— The End —','— समाप्त —'],['ttl','Secret of the Universe<br><span style="font-size:.5em;letter-spacing:.14em">&amp; Satswarup Bhakti</span>','सृष्टि का रहस्य<br><span style="font-size:.5em">&amp; सतस्वरूप भक्ति</span>'],
+ ['intro','A short interactive 3D film that walks through the teachings of the document — the two pads, Maya’s fourteen bhavans, the sorrows of the womb, Yama and the 84 lakh yonis, karma, the human body, the fruits of worship, the three gurus, the inner journey to Amarlok, and how the universe was formed. Every shape, texture and sound is generated in code.','यह छोटी-सी इंटरैक्टिव 3D फ़िल्म ग्रंथ की शिक्षाओं से होकर गुज़रती है: दो पद, माया के चौदह भवन, गर्भ के दुःख, यम और 84 लाख योनियाँ, कर्म, मनुष्य देह, भक्ति के फल, तीन गुरु, अमरलोक की भीतरी यात्रा और सृष्टि की रचना। हर आकृति, बनावट और ध्वनि कोड से बनी है।'],
+ ['note','Drag to orbit · scroll or pinch to zoom · space to pause · ← → to skip · ☰ for chapters. Illustrates the beliefs as presented in the source document; it does not endorse them.','घुमाने के लिए खींचें · ज़ूम के लिए स्क्रॉल या पिंच · रोकने के लिए स्पेस · ← → से आगे-पीछे · अध्यायों के लिए ☰। यह ग्रंथ में बताई गई मान्यताओं का चित्रण है; इसका समर्थन नहीं।']];
+function applyLang(){document.documentElement.classList.toggle('hi',LANG==='hi');document.documentElement.lang=LANG==='hi'?'hi':'en';
+  UIT.forEach(u=>{const e=$(u[0]);if(e)e.innerHTML=LANG==='hi'?u[2]:u[1];});$('hint').textContent=LANG==='hi'?HINT_HI:HINT_EN;
+  document.querySelectorAll('.lg').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));const lb=$('lang');if(lb)lb.textContent=LANG==='hi'?'EN':'हि';
+  scenes.forEach(sc=>sc.labs.forEach(l=>{l.el.textContent=trS(l.el._en);}));chapEls.forEach((d,i)=>{d.lastChild.textContent=trS(scenes[i].name);});
+  if(cur>=0)chapEl.textContent=(cur+1)+' / '+scenes.length+'  ·  '+trS(scenes[cur].name);capTxt=null;cardTxt=null;statShown=null;}
+function setLang(l){LANG=l;try{localStorage.setItem('sotu_lang',l);}catch(e){}applyLang();}
+document.querySelectorAll('.lg').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();setLang(b.dataset.l);};});if($('lang'))$('lang').onclick=()=>setLang(LANG==='hi'?'en':'hi');
+applyLang();
 
 /* ---------- procedural audio: everything synthesised in code ---------- */
 const mtof=m=>440*Math.pow(2,(m-69)/12);
